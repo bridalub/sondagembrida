@@ -12,7 +12,11 @@ from prospeccao.agente.estado import PropostaCampo
 RE_CNPJ = re.compile(r"\b\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}\b")
 RE_EMAIL = re.compile(r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}")
 RE_TEL = re.compile(r"(?:\+?55\s*)?(?:\(?\d{2}\)?\s*)?(?:9\s*)?\d{4}[-\s]?\d{4}")
-RE_WA = re.compile(r"(?:api\.whatsapp\.com/send\?phone=|wa\.me/)(\d{10,13})", re.I)
+# Alinhado ao leitor de site: wa.me, api.whatsapp.com, whatsapp.com/send (sem JS arbitrário)
+RE_WA = re.compile(
+    r"(?:wa\.me/|api\.whatsapp\.com/send/?\?[^\"'\s<>]*phone=|"
+    r"whatsapp\.com/send/?\?[^\"'\s<>]*phone=|web\.whatsapp\.com/send/?\?[^\"'\s<>]*phone=)\+?(\d{10,15})",
+    re.I)
 
 
 def extrair_deterministico(texto: str, *, url: str = "", fonte: str = "") -> list[PropostaCampo]:

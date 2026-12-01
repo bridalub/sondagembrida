@@ -38,22 +38,39 @@ def marcar_etapa(execucao, chave: str, detalhe: str = "") -> None:
 
 
 def salvar_checkpoint(pesquisa, *, thread: str, estado: dict, execucao=None, empresa=None,
-                      tipo: str = "INVESTIGACAO") -> Any:
-    """Persiste estado operacional. Não cria segunda carteira."""
+                      tipo: str = "INVESTIGACAO", worker_id: str = "") -> Any:
+    """Persiste estado operacional. Não cria segunda carteira.
+
+    Se outro worker detém o lock ativo, recusa a gravação (worker antigo após takeover
+    não sobrescreve o trabalho do novo).
+    """
     from prospeccao.models import CheckpointAgente
     limpo = _sem_segredos(estado)
     with transaction.atomic():
-        obj, _ = CheckpointAgente.objects.update_or_create(
-            pesquisa=pesquisa, thread_id=thread,
-            defaults={
-                "execucao": execucao,
-                "empresa": empresa,
-                "tipo": tipo,
-                "estado": limpo,
-                "versao_prompt": VERSAO_PROMPT,
-                "versao_agente": VERSAO_AGENTE,
-                "atualizado_em": timezone.now(),
-            })
+        obj = (CheckpointAgente.objects.select_for_update()
+               .filter(pesquisa=pesquisa, thread_id=thread).first())
+        if obj is not None:
+            atual = dict(obj.estado or {})
+            lock = dict(atual.get("_lock") or {})
+            dono = (lock.get("worker_id") or "").strip()
+            if lock.get("ativo") and dono and worker_id and dono != worker_id:
+                return None  # posse perdida — não sobrescrever
+            # preserva lock vigente se o gravador não trouxe _lock
+            if "_lock" not in limpo and lock:
+                limpo = {**limpo, "_lock": lock}
+            CheckpointAgente.objects.filter(pk=obj.pk).update(
+                execucao=execucao or obj.execucao,
+                empresa=empresa or obj.empresa,
+                tipo=tipo or obj.tipo,
+                estado=limpo,
+                versao_prompt=VERSAO_PROMPT,
+                versao_agente=VERSAO_AGENTE,
+                atualizado_em=timezone.now())
+            obj.refresh_from_db()
+            return obj
+        obj = CheckpointAgente.objects.create(
+            pesquisa=pesquisa, thread_id=thread, execucao=execucao, empresa=empresa,
+            tipo=tipo, estado=limpo, versao_prompt=VERSAO_PROMPT, versao_agente=VERSAO_AGENTE)
     return obj
 
 

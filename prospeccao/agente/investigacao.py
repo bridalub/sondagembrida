@@ -171,7 +171,7 @@ def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, se
             if ctx is not None:
                 ctx.log(f"{empresa.nome[:40]}: falha isolada {info_id['motivo']}", "AVISO", "agente_investigacao")
             kit.registrar_pendencia(info_id["motivo"], chave=f"erro:{empresa.pk}")
-            _ckpt(pesquisa, execucao, empresa, resultado, feitas=feitas)
+            _ckpt(pesquisa, execucao, empresa, resultado, feitas=feitas, worker_id=worker_id)
             resultado["novos_canais"] = empresa.canais.count() - antes_total
             return resultado
         buscas += info_id.get("buscas_novas", 0)
@@ -193,14 +193,14 @@ def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, se
                 "passo": 0, "acao": "ENCERRAR" if empresa.cnpj else "PENDENCIA",
                 "motivo": "agente/programa: identificação pelas regras + contato publicado; sem IA. "
                           + (info_id.get("motivo") or "")[:220]})
-            _ckpt(pesquisa, execucao, empresa, resultado)
+            _ckpt(pesquisa, execucao, empresa, resultado, worker_id=worker_id)
             return resultado
         if sem_ia:
             resultado["novos_canais"] = empresa.canais.count() - antes_total
             resultado["passos"].append({
                 "passo": 0, "acao": "ENCERRAR" if empresa.cnpj else "PENDENCIA",
                 "motivo": info_id.get("motivo") or "reprocessamento sem IA"})
-            _ckpt(pesquisa, execucao, empresa, resultado)
+            _ckpt(pesquisa, execucao, empresa, resultado, worker_id=worker_id)
             return resultado
 
         # 2) loop LangGraph: decidir → executar → avaliar
@@ -459,7 +459,7 @@ def ConsultaWeb_feitas(empresa):
         empresa=empresa, finalidade="COMPLEMENTAR", status="OK").values_list("consulta", flat=True)
 
 
-def _ckpt(pesquisa, execucao, empresa, resultado, feitas=None, extras=None):
+def _ckpt(pesquisa, execucao, empresa, resultado, feitas=None, extras=None, worker_id=""):
     estado = {
         "passos": resultado.get("passos") or [],
         "identificacao": resultado.get("identificacao") or {},
@@ -469,10 +469,10 @@ def _ckpt(pesquisa, execucao, empresa, resultado, feitas=None, extras=None):
     }
     if extras:
         estado.update(extras)
-    # preserva lock ativo se existir
-    atual = carregar_checkpoint(pesquisa, thread_id(pesquisa.pk, empresa.pk)) or {}
-    if atual.get("_lock"):
-        estado["_lock"] = atual["_lock"]
-    salvar_checkpoint(
+    wid = worker_id or (extras or {}).get("worker_id") or ""
+    obj = salvar_checkpoint(
         pesquisa, thread=thread_id(pesquisa.pk, empresa.pk),
-        estado=estado, execucao=execucao, empresa=empresa, tipo="INVESTIGACAO")
+        estado=estado, execucao=execucao, empresa=empresa, tipo="INVESTIGACAO",
+        worker_id=wid)
+    if obj is None and wid:
+        raise RuntimeError(f"CHECKPOINT_RECUSADO: worker {wid} perdeu a posse da investigação")

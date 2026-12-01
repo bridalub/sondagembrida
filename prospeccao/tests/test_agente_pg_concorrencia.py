@@ -213,3 +213,36 @@ class Retomada429PostgresTests(TestCase):
         r = kit.registrar_pendencia(
             f"resultado_incerto: {incerto.erro}", chave=f"incerto:{self.empresa.pk}")
         self.assertTrue(r.ok)
+
+    def test_worker_antigo_nao_sobrescreve_apos_takeover(self):
+        from prospeccao.agente.harness import salvar_checkpoint, thread_id
+        tid = thread_id(self.pesquisa.pk, self.empresa.pk)
+        self.assertTrue(bloquear_investigacao(
+            self.pesquisa.pk, self.empresa.pk, worker_id="antigo", ttl_segundos=2))
+        # envelhece lock e novo assume
+        obj = CheckpointAgente.objects.get(pesquisa=self.pesquisa, thread_id=tid)
+        st = dict(obj.estado or {})
+        st["_lock"] = {"ativo": True, "em": (timezone.now() - timedelta(seconds=5)).isoformat(),
+                       "worker_id": "antigo", "ttl_segundos": 2}
+        st["passos"] = [{"acao": "RECUPERAR_EVIDENCIAS", "passo": 1}]
+        CheckpointAgente.objects.filter(pk=obj.pk).update(estado=st)
+        self.assertTrue(bloquear_investigacao(
+            self.pesquisa.pk, self.empresa.pk, worker_id="novo", ttl_segundos=2))
+        # novo grava progresso
+        ok_novo = salvar_checkpoint(
+            self.pesquisa, thread=tid,
+            estado={"passos": [{"acao": "CONSULTAR_CNPJ", "passo": 2}], "_lock": {
+                "ativo": True, "worker_id": "novo", "em": timezone.now().isoformat()}},
+            empresa=self.empresa, worker_id="novo")
+        self.assertIsNotNone(ok_novo)
+        # antigo tenta sobrescrever → recusado
+        recusado = salvar_checkpoint(
+            self.pesquisa, thread=tid,
+            estado={"passos": [{"acao": "LIXO_DO_ANTIGO"}], "_lock": {
+                "ativo": True, "worker_id": "antigo"}},
+            empresa=self.empresa, worker_id="antigo")
+        self.assertIsNone(recusado)
+        atual = carregar_checkpoint(self.pesquisa, tid)
+        self.assertEqual(atual["passos"][-1]["acao"], "CONSULTAR_CNPJ")
+        self.assertEqual(atual["_lock"]["worker_id"], "novo")
+        liberar_investigacao(self.pesquisa.pk, self.empresa.pk, worker_id="novo")

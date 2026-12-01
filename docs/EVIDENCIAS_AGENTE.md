@@ -90,14 +90,60 @@ Servidor local `127.0.0.1:8765` no DB de teste; usuário `homolog`.
 
 Artefato: `prospeccao/agente/eval/homolog_out/ui.json`.
 
+## 6) Qualidade comercial (pós-23c7a23)
+
+### Esclarecimento dos 5 casos anteriores
+
+| Caso | Clássico | Agente | Recuperado | Fonte | Veredicto real |
+|---|---|---|---|---|---|
+| cnpj_site | cadastral_pendente | cadastral_pendente | CNPJ candidato + tel | site salvo | **Pendência** (sem ficha Receita local) — não era erro de associação |
+| fantasia_diff | cadastral_pendente | cadastral_pendente | CNPJ em proposta | página sobre | **Pendência** / evidência insuficiente p/ vínculo definitivo |
+| multi_empresa | cadastral_pendente | cadastral_pendente | CNPJs de terceiros só como candidatos | guia multi | **Acerto** ao não vincular terceiro (assoc. rejeitada) |
+| contato_compartilhado | cadastral_pendente | cadastral_pendente | telefone | anúncio | **Erro demonstrado**: `wa.me` virava só proposta, sem canal `whatsapp_explicito` |
+| sf_conhecido | revisto | revisto | CNPJ + SF id | ficha | **Acerto** (conhecido separado) |
+
+“Qualidade estável das associações ainda pendente” = **evidência insuficiente** para vínculo cadastral definitivo nos casos sintéticos (sem Receita local), **mais** a falha de WhatsApp acima — não uma lista de CNPJs associados ao dono errado.
+
+### Correções
+
+1. `propor_atualizacao`: WhatsApp com `validacao=link_explicito` → `CanalEmpresa` + `whatsapp_explicito` + `link_whatsapp_publicado` (sem marcar celular comum como WA).
+2. `salvar_checkpoint`: worker antigo após takeover **não** sobrescreve o estado do novo.
+3. Regressões: `test_agente_whatsapp`, `test_worker_antigo_nao_sobrescreve_apos_takeover`.
+
+### Lote representativo (15 empresas, fontes salvas, PG 55435)
+
+Denominadores (`qualidade_comercial.json`):
+
+| Métrica | Valor |
+|---|---|
+| Empresas avaliadas | 15 |
+| Com WhatsApp explícito nas fontes | 6 |
+| WhatsApp recuperado OK (agente) | **6/6** |
+| WhatsApp perdido | 0 |
+| WhatsApp indevido (celular→WA) | 0 |
+| Acertos agente | 14 |
+| Erros agente | 0 |
+| Pendências agente | 1 (`sf_candidato_provisorio` — CNPJ ambíguo de SF sem exclusão definitiva) |
+
+Custo IA deste lote: **US$ 0** (heurística + fontes salvas). Tempos ~1–4 s/empresa (agente).
+
+### SerpApi (piloto real)
+
+Lido agora: Free Plan, `plan_searches_left=0`, `this_month_usage=250/250`, `extra_credits=0`.  
+**Impedimento específico:** franquia incluída esgotada — piloto Google real **não** executado. Comparação com fontes salvas ≠ prova de melhoria de descoberta.
+
+### UI
+
+Ficha `empresas/234`: “WhatsApp publicado”, origem `ConsultaWeb#…:fonte_salva`, `link_whatsapp_publicado=https://wa.me/…`, verificação “whatsapp=não presumido (só link publicado)”.
+
 ## Recomendação de padrão
 
-**Não** tornar o agente padrão em produção ainda.
+**Não** tornar o agente padrão nesta etapa.
 
-Falta para recomendar: descoberta Google nova (franquia SerpApi), amostra humana das associações provisórias, e qualidade estável das decisões de IA sem loop de `CONSULTAR_CNPJ` quando a base local não tem o CNPJ.
+Próximo passo operacional: quando houver franquia SerpApi incluída > 0, rodar o piloto real pelo botão (código congelado) e comparar descoberta clássico×agente com o mesmo objetivo.
 
 ## Pendências exatas
 
-1. Descoberta real pelo Google — franquia SerpApi (não bloqueia o restante da homologação)
+1. Descoberta real pelo Google — franquia SerpApi = 0 agora
 2. Publicação VPS — não feita
 3. Agente como default — não ativado

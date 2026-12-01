@@ -225,7 +225,13 @@ class KitFerramentas:
     # ------------------------------------------------------------------ Propostas / pendências
 
     def propor_atualizacao(self, propostas: list[dict], *, empresa=None) -> RespostaFerramenta:
-        """Registra propostas via serviços de domínio; não sobrescreve confirmação humana."""
+        """Registra propostas via serviços de domínio; não sobrescreve confirmação humana.
+
+        WhatsApp só vira canal utilizável com evidência de link explícito (wa.me / api.whatsapp).
+        Não marca celular comum como WhatsApp. Não altera dígitos além da normalização canônica.
+        """
+        from carteira.models import CanalEmpresa
+        from prospeccao.services import contatos as ct
         from prospeccao.services.enriquecimento import registrar_dado
         emp = empresa or self.empresa
         if emp is None:
@@ -240,9 +246,56 @@ class KitFerramentas:
             if emp.dados_coletados.filter(campo=f"confirmado_{campo}").exclude(valor="").exists():
                 gravadas.append({"campo": campo, "status": "protegido_equipe"})
                 continue
-            registrar_dado(emp, f"proposta_agente_{campo}", valor,
-                           p.get("fonte") or "agente", p.get("trecho") or "")
-            gravadas.append({"campo": campo, "status": "proposta"})
+            fonte = (p.get("fonte") or "agente")[:60]
+            trecho = (p.get("trecho") or "")[:500]
+            registrar_dado(emp, f"proposta_agente_{campo}", valor, fonte, trecho)
+            item = {"campo": campo, "status": "proposta", "valor": valor[:80]}
+            # Contato publicado: telefone/e-mail/WhatsApp explícito → CanalEmpresa
+            if campo == "whatsapp" and (p.get("validacao") == "link_explicito" or "wa.me" in valor.lower()
+                                        or "whatsapp.com" in valor.lower()):
+                # número: preferir normalizado já extraído do link; sem “corrigir” dígitos
+                numero = (p.get("valor_normalizado") or "") or valor
+                link = valor if valor.startswith("http") else (
+                    f"https://wa.me/{p.get('valor_normalizado')}" if p.get("valor_normalizado") else "")
+                canal = ct.registrar(
+                    emp, CanalEmpresa.Tipo.TELEFONE, numero,
+                    fonte=fonte, url=(p.get("url") or link or "")[:500],
+                    origem=CanalEmpresa.Origem.PUBLICACAO,
+                    confianca=CanalEmpresa.Confianca.MEDIA,
+                    aplica_a=CanalEmpresa.AplicaA.ESTABELECIMENTO,
+                    evidencia=(trecho or f"link de WhatsApp publicado {link}")[:500],
+                    whatsapp=True)
+                if canal is not None:
+                    item["status"] = "canal_whatsapp"
+                    item["canal_id"] = canal.pk
+                    item["whatsapp_explicito"] = True
+                    # preserva link original como dado coletado (sem afirmar que o número está ativo)
+                    if link:
+                        registrar_dado(emp, "link_whatsapp_publicado", link[:300], fonte, trecho)
+            elif campo == "telefone":
+                canal = ct.registrar(
+                    emp, CanalEmpresa.Tipo.TELEFONE,
+                    p.get("valor_normalizado") or valor,
+                    fonte=fonte, url=(p.get("url") or "")[:500],
+                    origem=CanalEmpresa.Origem.PUBLICACAO,
+                    confianca=CanalEmpresa.Confianca.MEDIA,
+                    aplica_a=CanalEmpresa.AplicaA.ESTABELECIMENTO,
+                    evidencia=trecho[:500], whatsapp=False)
+                if canal is not None:
+                    item["status"] = "canal_telefone"
+                    item["canal_id"] = canal.pk
+            elif campo == "email":
+                canal = ct.registrar(
+                    emp, CanalEmpresa.Tipo.EMAIL, valor,
+                    fonte=fonte, url=(p.get("url") or "")[:500],
+                    origem=CanalEmpresa.Origem.PUBLICACAO,
+                    confianca=CanalEmpresa.Confianca.MEDIA,
+                    aplica_a=CanalEmpresa.AplicaA.ESTABELECIMENTO,
+                    evidencia=trecho[:500])
+                if canal is not None:
+                    item["status"] = "canal_email"
+                    item["canal_id"] = canal.pk
+            gravadas.append(item)
         return RespostaFerramenta(True, "propor_atualizacao", dados={"gravadas": gravadas})
 
     def registrar_pendencia(self, motivo: str, *, chave: str = "", aguardar_s: int = 0) -> RespostaFerramenta:

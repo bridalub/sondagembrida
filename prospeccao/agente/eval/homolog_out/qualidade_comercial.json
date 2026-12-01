@@ -1,0 +1,1905 @@
+{
+  "banco": {
+    "name": "prospeccao_test",
+    "port": "55435",
+    "host": "127.0.0.1"
+  },
+  "gerado_em": "2026-12-01T20:22:09.985702+00:00",
+  "n_casos": 15,
+  "denominadores": {
+    "empresas_avaliadas": 15,
+    "com_whatsapp_explicito_nas_fontes": 6,
+    "whatsapp_recuperado_ok_agente": 6,
+    "whatsapp_perdido_agente": 0,
+    "whatsapp_indevido_agente": 0,
+    "sem_whatsapp_nas_fontes": 9,
+    "acertos_agente": 14,
+    "erros_agente": 0,
+    "pendencias_agente": 1
+  },
+  "esclarecimento_associacoes": {
+    "frase_anterior": "qualidade estável das associações ainda pendente",
+    "significado": "Não havia erros de associação CNPJ comprovados nos 5 casos sintéticos: a maioria era PENDÊNCIA por ausência de ficha Receita local / evidência insuficiente para vínculo definitivo. Havia FALHA demonstrada de WhatsApp: link wa.me extraído como proposta mas não gravado como canal whatsapp_explicito.",
+    "falha_corrigida": "propor_atualizacao agora registra CanalEmpresa com whatsapp_explicito=True quando validacao=link_explicito; worker antigo não sobrescreve checkpoint após takeover."
+  },
+  "tabela": [
+    {
+      "caso": "cnpj_site",
+      "empresa": "BJ Diesel Qualidade Ltda #32-0",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "80003646500130",
+      "cnpj_agente": "80003646500130",
+      "cnpj_esperado": "80003646500130",
+      "fonte": "https://bjdiesel-q.example/contato",
+      "wa_nas_fontes": true,
+      "wa_classico": true,
+      "wa_agente": true,
+      "wa_ok_agente": true,
+      "sf": "NOVA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "cnpj_candidato_ok"
+      ],
+      "tempo_classico_s": 1.486,
+      "tempo_agente_s": 3.699,
+      "custo_usd": 0,
+      "nota": "CNPJ + WA no site da empresa",
+      "trecho": "BJ Diesel Qualidade Ltda CNPJ 80.003.646/5001-30 Rua A, Mauá-SP. WhatsApp https://wa.me/5511912340001 contato@bjdiesel-q"
+    },
+    {
+      "caso": "fantasia_diff",
+      "empresa": "Metalúrgica Alfa Beta Comercial Ltda #32-1",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "80003646500210",
+      "cnpj_agente": "80003646500210",
+      "cnpj_esperado": "80003646500210",
+      "fonte": "https://metaltezza-q.example/sobre",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "NOVA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "cnpj_candidato_ok"
+      ],
+      "tempo_classico_s": 0.979,
+      "tempo_agente_s": 2.026,
+      "custo_usd": 0,
+      "nota": "fantasia ≠ razão; e-mail recuperável",
+      "trecho": "Metaltezza Q — nome fantasia de Metalúrgica Alfa Beta Comercial Ltda. CNPJ 80.003.646/5002-10. vendas@metaltezza-q.examp"
+    },
+    {
+      "caso": "homonima_a",
+      "empresa": "Auto Peças Domínio Mauá #32-2",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "80003646500725",
+      "cnpj_agente": "80003646500725",
+      "cnpj_esperado": "80003646500725",
+      "fonte": "https://dominio-maua.example/",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "NOVA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "cnpj_candidato_ok"
+      ],
+      "tempo_classico_s": 0.904,
+      "tempo_agente_s": 1.682,
+      "custo_usd": 0,
+      "nota": "homônima A",
+      "trecho": "Auto Peças Domínio Mauá CNPJ 80.003.646/5007-25 telefone (11) 95555-1001. Não confundir com a loja de Ribeirão."
+    },
+    {
+      "caso": "homonima_b",
+      "empresa": "Auto Peças Domínio Ribeirão #32-3",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "80003646500806",
+      "cnpj_agente": "80003646500806",
+      "cnpj_esperado": "80003646500806",
+      "fonte": "https://dominio-rp.example/",
+      "wa_nas_fontes": true,
+      "wa_classico": true,
+      "wa_agente": true,
+      "wa_ok_agente": true,
+      "sf": "NOVA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "cnpj_candidato_ok"
+      ],
+      "tempo_classico_s": 0.481,
+      "tempo_agente_s": 1.756,
+      "custo_usd": 0,
+      "nota": "homônima B com WA api.whatsapp",
+      "trecho": "Auto Peças Domínio Ribeirão CNPJ 80.003.646/5008-06 https://api.whatsapp.com/send?phone=5511955551002"
+    },
+    {
+      "caso": "matriz",
+      "empresa": "Grupo Diesel Matriz SP #32-4",
+      "resultado_classico": "pendente_sem_busca",
+      "resultado_agente": "pendente_sem_busca",
+      "cnpj_classico": "80003646500563",
+      "cnpj_agente": "80003646500563",
+      "cnpj_esperado": "80003646500563",
+      "fonte": "https://grupodiesel.example/empresas",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "NOVA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "cnpj_candidato_ok"
+      ],
+      "tempo_classico_s": 0.281,
+      "tempo_agente_s": 2.871,
+      "custo_usd": 0,
+      "nota": "matriz e filial na mesma página",
+      "trecho": "Grupo Diesel Matriz SP CNPJ 80.003.646/5005-63 (matriz). Filial em Campinas: CNPJ 80.003.646/0002-42."
+    },
+    {
+      "caso": "filial",
+      "empresa": "Grupo Diesel Filial Campinas #32-5",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "80003646000242",
+      "cnpj_agente": "80003646000242",
+      "cnpj_esperado": "80003646000242",
+      "fonte": "https://grupodiesel.example/campinas",
+      "wa_nas_fontes": true,
+      "wa_classico": true,
+      "wa_agente": true,
+      "wa_ok_agente": true,
+      "sf": "NOVA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "cnpj_candidato_ok"
+      ],
+      "tempo_classico_s": 0.504,
+      "tempo_agente_s": 3.401,
+      "custo_usd": 0,
+      "nota": "filial com WA próprio",
+      "trecho": "Grupo Diesel Filial Campinas CNPJ 80.003.646/0002-42. Matriz São Paulo 80.003.646/5005-63. WhatsApp https://wa.me/551197"
+    },
+    {
+      "caso": "tel_compartilhado",
+      "empresa": "Oficina Piqueno Q #32-6",
+      "resultado_classico": "pendente_sem_busca",
+      "resultado_agente": "pendente_sem_busca",
+      "cnpj_classico": "",
+      "cnpj_agente": "",
+      "cnpj_esperado": "",
+      "fonte": "https://anuncio-q.example/piqueno",
+      "wa_nas_fontes": true,
+      "wa_classico": true,
+      "wa_agente": true,
+      "wa_ok_agente": true,
+      "sf": "",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "sem_cnpj_como_esperado"
+      ],
+      "tempo_classico_s": 0.597,
+      "tempo_agente_s": 1.504,
+      "custo_usd": 0,
+      "nota": "contato compartilhado + WA",
+      "trecho": "Oficina Piqueno Q e Auto Peças Irmão compartilham o telefone (11) 98877-6655. WhatsApp https://wa.me/5511988776655. Sem "
+    },
+    {
+      "caso": "multi_anuncios",
+      "empresa": "Transvx Qualidade Logística #32-7",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "80003646500300",
+      "cnpj_agente": "80003646500300",
+      "cnpj_esperado": "",
+      "fonte": "https://guia-q.example/maua",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "NOVA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "nao_vinculou_terceiro"
+      ],
+      "tempo_classico_s": 0.832,
+      "tempo_agente_s": 1.343,
+      "custo_usd": 0,
+      "nota": "página multi-anúncio",
+      "trecho": "Guia Mauá: Transvx Qualidade Logística tel (11) 93333-1111. Outras empresas: ACME Transportes CNPJ 80.003.646/5003-00; B"
+    },
+    {
+      "caso": "sf_conhecido",
+      "empresa": "TESAUTO Qualidade Pecas #31-8",
+      "resultado_classico": "revisto",
+      "resultado_agente": "revisto",
+      "cnpj_classico": "80003646500997",
+      "cnpj_agente": "80003646500997",
+      "cnpj_esperado": "80003646500997",
+      "fonte": "https://tesauto-q.example/",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "CADASTRO_SEM_COMPRA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "cnpj_candidato_ok",
+        "sf_separado"
+      ],
+      "tempo_classico_s": 0.584,
+      "tempo_agente_s": 14.509,
+      "custo_usd": 0,
+      "nota": "conhecido Salesforce",
+      "trecho": "TESAUTO Qualidade Pecas — CNPJ 80.003.646/5009-97. Já na carteira de teste."
+    },
+    {
+      "caso": "wa_botao_texto",
+      "empresa": "Oficina Norte Qualidade #32-9",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "",
+      "cnpj_agente": "",
+      "cnpj_esperado": "",
+      "fonte": "https://norte-q.example/",
+      "wa_nas_fontes": true,
+      "wa_classico": true,
+      "wa_agente": true,
+      "wa_ok_agente": true,
+      "sf": "",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "sem_cnpj_como_esperado"
+      ],
+      "tempo_classico_s": 1.29,
+      "tempo_agente_s": 4.492,
+      "custo_usd": 0,
+      "nota": "WA em api.whatsapp com query",
+      "trecho": "Oficina Norte Qualidade Mauá. Fale no WhatsApp: https://api.whatsapp.com/send?phone=5511966663003&text=Orcamento CNPJ nã"
+    },
+    {
+      "caso": "insuficiente",
+      "empresa": "Comércio Genérico XYZ #32-10",
+      "resultado_classico": "pendente_sem_busca",
+      "resultado_agente": "pendente_sem_busca",
+      "cnpj_classico": "",
+      "cnpj_agente": "",
+      "cnpj_esperado": "",
+      "fonte": "https://guia-q.example/xyz",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "sem_cnpj_como_esperado"
+      ],
+      "tempo_classico_s": 0.452,
+      "tempo_agente_s": 1.13,
+      "custo_usd": 0,
+      "nota": "informação insuficiente",
+      "trecho": "Comércio Genérico XYZ — anúncio sem CNPJ, sem telefone e sem e-mail."
+    },
+    {
+      "caso": "wa_apenas_mencao",
+      "empresa": "Retífica Sul Qualidade #32-11",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "",
+      "cnpj_agente": "",
+      "cnpj_esperado": "",
+      "fonte": "https://sul-q.example/",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "sem_cnpj_como_esperado"
+      ],
+      "tempo_classico_s": 1.376,
+      "tempo_agente_s": 1.574,
+      "custo_usd": 0,
+      "nota": "menção a WhatsApp sem link — não marcar WA",
+      "trecho": "Retífica Sul Qualidade. Celular (11) 97777-4004. Atendemos também por WhatsApp (sem link nesta página)."
+    },
+    {
+      "caso": "email_contador",
+      "empresa": "Usinagem Delta Qualidade #32-12",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "80003646501020",
+      "cnpj_agente": "80003646501020",
+      "cnpj_esperado": "80003646501020",
+      "fonte": "https://delta-q.example/",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "NOVA",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "cnpj_candidato_ok"
+      ],
+      "tempo_classico_s": 0.779,
+      "tempo_agente_s": 2.022,
+      "custo_usd": 0,
+      "nota": "e-mail de contador não some; não é contato comercial direto",
+      "trecho": "Usinagem Delta Qualidade. Contabilidade: escritorio@contadorxyz.example.br. CNPJ da empresa 80.003.646/5010-20."
+    },
+    {
+      "caso": "sf_candidato_provisorio",
+      "empresa": "Oficina Buscada Sem Vinculo #32-13",
+      "resultado_classico": "cadastral_pendente",
+      "resultado_agente": "cadastral_pendente",
+      "cnpj_classico": "80003646500997",
+      "cnpj_agente": "80003646500997",
+      "cnpj_esperado": "",
+      "fonte": "https://diretorio-q.example/buscada",
+      "wa_nas_fontes": false,
+      "wa_classico": false,
+      "wa_agente": false,
+      "wa_ok_agente": true,
+      "sf": "CADASTRO_SEM_COMPRA",
+      "veredicto_classico": "pendencia",
+      "veredicto_agente": "pendencia",
+      "motivos_agente": [],
+      "tempo_classico_s": 1.145,
+      "tempo_agente_s": 1.69,
+      "custo_usd": 0,
+      "nota": "CNPJ do SF em trecho ambíguo ≠ conhecida definitiva",
+      "trecho": "Oficina Buscada Sem Vinculo Mauá tel (11) 91111-2222. Num diretório aparece também CNPJ 80.003.646/5009-97 sem atribuiçã"
+    },
+    {
+      "caso": "wa_me_simples",
+      "empresa": "Filtros Brida Oficina Q #32-14",
+      "resultado_classico": "pendente_sem_busca",
+      "resultado_agente": "pendente_sem_busca",
+      "cnpj_classico": "",
+      "cnpj_agente": "",
+      "cnpj_esperado": "",
+      "fonte": "https://filtros-q.example/",
+      "wa_nas_fontes": true,
+      "wa_classico": true,
+      "wa_agente": true,
+      "wa_ok_agente": true,
+      "sf": "",
+      "veredicto_classico": "acerto",
+      "veredicto_agente": "acerto",
+      "motivos_agente": [
+        "sem_cnpj_como_esperado"
+      ],
+      "tempo_classico_s": 0.847,
+      "tempo_agente_s": 2.8,
+      "custo_usd": 0,
+      "nota": "só WA publicado",
+      "trecho": "Filtros Brida Oficina Q. Peça já: https://wa.me/5511988885555"
+    }
+  ],
+  "linhas": [
+    {
+      "caso": "cnpj_site",
+      "empresa": "BJ Diesel Qualidade Ltda #31-0",
+      "empresa_id": 205,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500130",
+      "cnpj_esperado": "80003646500130",
+      "evidencia_fonte": "https://bjdiesel-q.example/contato",
+      "trecho_resumo": "BJ Diesel Qualidade Ltda CNPJ 80.003.646/5001-30 Rua A, Mauá-SP. WhatsApp https://wa.me/5511912340001 contato@bjdiesel-q.example",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "EMAIL",
+          "valor": "contato@bjdiesel-q.example",
+          "valor_normalizado": "contato@bjdiesel-q.example",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (BJ Diesel Qualidade Ltda #23-0, BJ Diesel Qualidade Ltda #25-0, BJ Diesel Qualidade Ltda #27-0, BJ Diesel Qualidade Ltda #29-0, BJ Diesel Qualidade Ltda #30-",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        },
+        {
+          "tipo": "TELEFONE",
+          "valor": "11912340001",
+          "valor_normalizado": "11912340001",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (BJ Diesel Qualidade Ltda #23-0, BJ Diesel Qualidade Ltda #25-0, BJ Diesel Qualidade Ltda #27-0, BJ Diesel Qualidade Ltda #29-0, BJ Diesel Qualidade Ltda #30-",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5001-30",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_email",
+          "valor": "contato@bjdiesel-q.example",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511912340001",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "wa.me/5511912340001",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "CNPJ + WA no site da empresa",
+      "segundos": 1.486,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "fantasia_diff",
+      "empresa": "Metalúrgica Alfa Beta Comercial Ltda #31-1",
+      "empresa_id": 206,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500210",
+      "cnpj_esperado": "80003646500210",
+      "evidencia_fonte": "https://metaltezza-q.example/sobre",
+      "trecho_resumo": "Metaltezza Q — nome fantasia de Metalúrgica Alfa Beta Comercial Ltda. CNPJ 80.003.646/5002-10. vendas@metaltezza-q.example",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "EMAIL",
+          "valor": "vendas@metaltezza-q.example",
+          "valor_normalizado": "vendas@metaltezza-q.example",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Metalúrgica Alfa Beta Comercial Ltda #23-1, Metalúrgica Alfa Beta Comercial Ltda #25-1, Metalúrgica Alfa Beta Comercial Ltda #27-1, Metalúrgica Alfa Beta Com",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5002-10",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_email",
+          "valor": "vendas@metaltezza-q.example",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "fantasia ≠ razão; e-mail recuperável",
+      "segundos": 0.979,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "homonima_a",
+      "empresa": "Auto Peças Domínio Mauá #31-2",
+      "empresa_id": 207,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500725",
+      "cnpj_esperado": "80003646500725",
+      "evidencia_fonte": "https://dominio-maua.example/",
+      "trecho_resumo": "Auto Peças Domínio Mauá CNPJ 80.003.646/5007-25 telefone (11) 95555-1001. Não confundir com a loja de Ribeirão.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11955551001",
+          "valor_normalizado": "11955551001",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Auto Peças Domínio Mauá #23-2, Auto Peças Domínio Mauá #25-2, Auto Peças Domínio Mauá #27-2, Auto Peças Domínio Mauá #29-2, Auto Peças Domínio Mauá #30-2) – ",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5007-25",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "(11) 95555-1001",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "homônima A",
+      "segundos": 0.904,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "homonima_b",
+      "empresa": "Auto Peças Domínio Ribeirão #31-3",
+      "empresa_id": 208,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500806",
+      "cnpj_esperado": "80003646500806",
+      "evidencia_fonte": "https://dominio-rp.example/",
+      "trecho_resumo": "Auto Peças Domínio Ribeirão CNPJ 80.003.646/5008-06 https://api.whatsapp.com/send?phone=5511955551002",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11955551002",
+          "valor_normalizado": "11955551002",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Auto Peças Domínio Ribeirão #23-3, Auto Peças Domínio Ribeirão #25-3, Auto Peças Domínio Ribeirão #27-3, Auto Peças Domínio Ribeirão #29-3, Auto Peças Domíni",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5008-06",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511955551002",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "api.whatsapp.com/send?phone=5511955551002",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "homônima B com WA api.whatsapp",
+      "segundos": 0.481,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "matriz",
+      "empresa": "Grupo Diesel Matriz SP #31-4",
+      "empresa_id": 209,
+      "motor": "classico",
+      "resultado_motor": "pendente_sem_busca",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500563",
+      "cnpj_esperado": "80003646500563",
+      "evidencia_fonte": "https://grupodiesel.example/empresas",
+      "trecho_resumo": "Grupo Diesel Matriz SP CNPJ 80.003.646/5005-63 (matriz). Filial em Campinas: CNPJ 80.003.646/0002-42.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/0002-42",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "matriz e filial na mesma página",
+      "segundos": 0.281,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "filial",
+      "empresa": "Grupo Diesel Filial Campinas #31-5",
+      "empresa_id": 210,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646000242",
+      "cnpj_esperado": "80003646000242",
+      "evidencia_fonte": "https://grupodiesel.example/campinas",
+      "trecho_resumo": "Grupo Diesel Filial Campinas CNPJ 80.003.646/0002-42. Matriz São Paulo 80.003.646/5005-63. WhatsApp https://wa.me/5511977772002",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11977772002",
+          "valor_normalizado": "11977772002",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Grupo Diesel Filial Campinas #23-5, Grupo Diesel Filial Campinas #25-5, Grupo Diesel Filial Campinas #27-5, Grupo Diesel Filial Campinas #29-5) – possível re",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5005-63",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511977772002",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "wa.me/5511977772002",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "filial com WA próprio",
+      "segundos": 0.504,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "tel_compartilhado",
+      "empresa": "Oficina Piqueno Q #31-6",
+      "empresa_id": 211,
+      "motor": "classico",
+      "resultado_motor": "pendente_sem_busca",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://anuncio-q.example/piqueno",
+      "trecho_resumo": "Oficina Piqueno Q e Auto Peças Irmão compartilham o telefone (11) 98877-6655. WhatsApp https://wa.me/5511988776655. Sem CNPJ no anúncio.",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11988776655",
+          "valor_normalizado": "11988776655",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Oficina Piqueno Homolog, BJ Diesel Homolog, Oficina Piqueno Homolog, BJ Diesel Homolog #5-0, Oficina Piqueno Homolog #5-3, BJ Diesel Homolog #6-0, Oficina Pi",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511988776655",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "wa.me/5511988776655",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "contato compartilhado + WA",
+      "segundos": 0.597,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "multi_anuncios",
+      "empresa": "Transvx Qualidade Logística #31-7",
+      "empresa_id": 212,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500300",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://guia-q.example/maua",
+      "trecho_resumo": "Guia Mauá: Transvx Qualidade Logística tel (11) 93333-1111. Outras empresas: ACME Transportes CNPJ 80.003.646/5003-00; Beta Diesel CNPJ 80.003.646/5004-82. Não ",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11933331111",
+          "valor_normalizado": "11933331111",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Transvx Qualidade Logística #23-7, Transvx Qualidade Logística #25-7, Transvx Qualidade Logística #27-7, Transvx Qualidade Logística #29-7) – possível relaçã",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5004-82",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "(11) 93333-1111",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "nao_vinculou_terceiro"
+      ],
+      "gold_nota": "página multi-anúncio",
+      "segundos": 0.832,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "sf_conhecido",
+      "empresa": "TESAUTO Qualidade Pecas #31-8",
+      "empresa_id": 213,
+      "motor": "classico",
+      "resultado_motor": "revisto",
+      "cnpj_ficha": "80003646500997",
+      "cnpj_proposto": "80003646500997",
+      "cnpj_esperado": "80003646500997",
+      "evidencia_fonte": "https://tesauto-q.example/",
+      "trecho_resumo": "TESAUTO Qualidade Pecas — CNPJ 80.003.646/5009-97. Já na carteira de teste.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5009-97",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "CADASTRO_SEM_COMPRA",
+      "sf_id": "SF_Q_213",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok",
+        "sf_separado"
+      ],
+      "gold_nota": "conhecido Salesforce",
+      "segundos": 0.584,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "wa_botao_texto",
+      "empresa": "Oficina Norte Qualidade #31-9",
+      "empresa_id": 214,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://norte-q.example/",
+      "trecho_resumo": "Oficina Norte Qualidade Mauá. Fale no WhatsApp: https://api.whatsapp.com/send?phone=5511966663003&text=Orcamento CNPJ não informado nesta página.",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11966663003",
+          "valor_normalizado": "11966663003",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Oficina Norte Qualidade #23-9, Oficina Norte Qualidade #25-9, Oficina Norte Qualidade #27-9, Oficina Norte Qualidade #29-9) – possível relação, não é fusão",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511966663003",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "api.whatsapp.com/send?phone=5511966663003",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "WA em api.whatsapp com query",
+      "segundos": 1.29,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "insuficiente",
+      "empresa": "Comércio Genérico XYZ #31-10",
+      "empresa_id": 215,
+      "motor": "classico",
+      "resultado_motor": "pendente_sem_busca",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://guia-q.example/xyz",
+      "trecho_resumo": "Comércio Genérico XYZ — anúncio sem CNPJ, sem telefone e sem e-mail.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [],
+      "propostas": [],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "informação insuficiente",
+      "segundos": 0.452,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "wa_apenas_mencao",
+      "empresa": "Retífica Sul Qualidade #31-11",
+      "empresa_id": 216,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://sul-q.example/",
+      "trecho_resumo": "Retífica Sul Qualidade. Celular (11) 97777-4004. Atendemos também por WhatsApp (sem link nesta página).",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11977774004",
+          "valor_normalizado": "11977774004",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Retífica Sul Qualidade #23-11, Retífica Sul Qualidade #25-11, Retífica Sul Qualidade #27-11, Retífica Sul Qualidade #29-11) – possível relação, não é fusão",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "(11) 97777-4004",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "menção a WhatsApp sem link — não marcar WA",
+      "segundos": 1.376,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "email_contador",
+      "empresa": "Usinagem Delta Qualidade #31-12",
+      "empresa_id": 217,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646501020",
+      "cnpj_esperado": "80003646501020",
+      "evidencia_fonte": "https://delta-q.example/",
+      "trecho_resumo": "Usinagem Delta Qualidade. Contabilidade: escritorio@contadorxyz.example.br. CNPJ da empresa 80.003.646/5010-20.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "EMAIL",
+          "valor": "escritorio@contadorxyz.example.br",
+          "valor_normalizado": "escritorio@contadorxyz.example.br",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Usinagem Delta Qualidade #23-12, Usinagem Delta Qualidade #25-12, Usinagem Delta Qualidade #27-12, Usinagem Delta Qualidade #29-12) – possível relação, não é",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5010-20",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_email",
+          "valor": "escritorio@contadorxyz.example.br",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "e-mail de contador não some; não é contato comercial direto",
+      "segundos": 0.779,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "sf_candidato_provisorio",
+      "empresa": "Oficina Buscada Sem Vinculo #31-13",
+      "empresa_id": 218,
+      "motor": "classico",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500997",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://diretorio-q.example/buscada",
+      "trecho_resumo": "Oficina Buscada Sem Vinculo Mauá tel (11) 91111-2222. Num diretório aparece também CNPJ 80.003.646/5009-97 sem atribuição clara.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11911112222",
+          "valor_normalizado": "11911112222",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Oficina Buscada Sem Vinculo #23-13, Oficina Buscada Sem Vinculo #25-13, Oficina Buscada Sem Vinculo #27-13, Oficina Buscada Sem Vinculo #29-13) – possível re",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5009-97",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "(11) 91111-2222",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "CADASTRO_SEM_COMPRA",
+      "sf_id": "",
+      "veredicto": "pendencia",
+      "motivos": [],
+      "gold_nota": "CNPJ do SF em trecho ambíguo ≠ conhecida definitiva",
+      "segundos": 1.145,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "wa_me_simples",
+      "empresa": "Filtros Brida Oficina Q #31-14",
+      "empresa_id": 219,
+      "motor": "classico",
+      "resultado_motor": "pendente_sem_busca",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://filtros-q.example/",
+      "trecho_resumo": "Filtros Brida Oficina Q. Peça já: https://wa.me/5511988885555",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11988885555",
+          "valor_normalizado": "11988885555",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Filtros Brida Oficina Q #23-14, Filtros Brida Oficina Q #25-14, Filtros Brida Oficina Q #27-14, Filtros Brida Oficina Q #29-14) – possível relação, não é fus",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511988885555",
+          "fonte": "ConsultaWeb:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "wa.me/5511988885555",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "só WA publicado",
+      "segundos": 0.847,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "cnpj_site",
+      "empresa": "BJ Diesel Qualidade Ltda #32-0",
+      "empresa_id": 220,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500130",
+      "cnpj_esperado": "80003646500130",
+      "evidencia_fonte": "https://bjdiesel-q.example/contato",
+      "trecho_resumo": "BJ Diesel Qualidade Ltda CNPJ 80.003.646/5001-30 Rua A, Mauá-SP. WhatsApp https://wa.me/5511912340001 contato@bjdiesel-q.example",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "EMAIL",
+          "valor": "contato@bjdiesel-q.example",
+          "valor_normalizado": "contato@bjdiesel-q.example",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (BJ Diesel Qualidade Ltda #23-0, BJ Diesel Qualidade Ltda #25-0, BJ Diesel Qualidade Ltda #27-0, BJ Diesel Qualidade Ltda #29-0, BJ Diesel Qualidade Ltda #30-",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#215:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        },
+        {
+          "tipo": "TELEFONE",
+          "valor": "11912340001",
+          "valor_normalizado": "11912340001",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (BJ Diesel Qualidade Ltda #23-0, BJ Diesel Qualidade Ltda #25-0, BJ Diesel Qualidade Ltda #27-0, BJ Diesel Qualidade Ltda #29-0, BJ Diesel Qualidade Ltda #30-",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#215:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5001-30",
+          "fonte": "ConsultaWeb#215:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_email",
+          "valor": "contato@bjdiesel-q.example",
+          "fonte": "ConsultaWeb#215:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511912340001",
+          "fonte": "ConsultaWeb#215:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "wa.me/5511912340001",
+          "fonte": "ConsultaWeb#215:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "CNPJ + WA no site da empresa",
+      "segundos": 3.699,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "fantasia_diff",
+      "empresa": "Metalúrgica Alfa Beta Comercial Ltda #32-1",
+      "empresa_id": 221,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500210",
+      "cnpj_esperado": "80003646500210",
+      "evidencia_fonte": "https://metaltezza-q.example/sobre",
+      "trecho_resumo": "Metaltezza Q — nome fantasia de Metalúrgica Alfa Beta Comercial Ltda. CNPJ 80.003.646/5002-10. vendas@metaltezza-q.example",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "EMAIL",
+          "valor": "vendas@metaltezza-q.example",
+          "valor_normalizado": "vendas@metaltezza-q.example",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Metalúrgica Alfa Beta Comercial Ltda #23-1, Metalúrgica Alfa Beta Comercial Ltda #25-1, Metalúrgica Alfa Beta Comercial Ltda #27-1, Metalúrgica Alfa Beta Com",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#216:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5002-10",
+          "fonte": "ConsultaWeb#216:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_email",
+          "valor": "vendas@metaltezza-q.example",
+          "fonte": "ConsultaWeb#216:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "fantasia ≠ razão; e-mail recuperável",
+      "segundos": 2.026,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "homonima_a",
+      "empresa": "Auto Peças Domínio Mauá #32-2",
+      "empresa_id": 222,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500725",
+      "cnpj_esperado": "80003646500725",
+      "evidencia_fonte": "https://dominio-maua.example/",
+      "trecho_resumo": "Auto Peças Domínio Mauá CNPJ 80.003.646/5007-25 telefone (11) 95555-1001. Não confundir com a loja de Ribeirão.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11955551001",
+          "valor_normalizado": "11955551001",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Auto Peças Domínio Mauá #23-2, Auto Peças Domínio Mauá #25-2, Auto Peças Domínio Mauá #27-2, Auto Peças Domínio Mauá #29-2, Auto Peças Domínio Mauá #30-2, Au",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#217:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5007-25",
+          "fonte": "ConsultaWeb#217:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "(11) 95555-1001",
+          "fonte": "ConsultaWeb#217:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "homônima A",
+      "segundos": 1.682,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "homonima_b",
+      "empresa": "Auto Peças Domínio Ribeirão #32-3",
+      "empresa_id": 223,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500806",
+      "cnpj_esperado": "80003646500806",
+      "evidencia_fonte": "https://dominio-rp.example/",
+      "trecho_resumo": "Auto Peças Domínio Ribeirão CNPJ 80.003.646/5008-06 https://api.whatsapp.com/send?phone=5511955551002",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11955551002",
+          "valor_normalizado": "11955551002",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Auto Peças Domínio Ribeirão #23-3, Auto Peças Domínio Ribeirão #25-3, Auto Peças Domínio Ribeirão #27-3, Auto Peças Domínio Ribeirão #29-3, Auto Peças Domíni",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#218:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5008-06",
+          "fonte": "ConsultaWeb#218:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511955551002",
+          "fonte": "ConsultaWeb#218:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "api.whatsapp.com/send?phone=5511955551002",
+          "fonte": "ConsultaWeb#218:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "homônima B com WA api.whatsapp",
+      "segundos": 1.756,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "matriz",
+      "empresa": "Grupo Diesel Matriz SP #32-4",
+      "empresa_id": 224,
+      "motor": "agente",
+      "resultado_motor": "pendente_sem_busca",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500563",
+      "cnpj_esperado": "80003646500563",
+      "evidencia_fonte": "https://grupodiesel.example/empresas",
+      "trecho_resumo": "Grupo Diesel Matriz SP CNPJ 80.003.646/5005-63 (matriz). Filial em Campinas: CNPJ 80.003.646/0002-42.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/0002-42",
+          "fonte": "ConsultaWeb#219:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "matriz e filial na mesma página",
+      "segundos": 2.871,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "filial",
+      "empresa": "Grupo Diesel Filial Campinas #32-5",
+      "empresa_id": 225,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646000242",
+      "cnpj_esperado": "80003646000242",
+      "evidencia_fonte": "https://grupodiesel.example/campinas",
+      "trecho_resumo": "Grupo Diesel Filial Campinas CNPJ 80.003.646/0002-42. Matriz São Paulo 80.003.646/5005-63. WhatsApp https://wa.me/5511977772002",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11977772002",
+          "valor_normalizado": "11977772002",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Grupo Diesel Filial Campinas #23-5, Grupo Diesel Filial Campinas #25-5, Grupo Diesel Filial Campinas #27-5, Grupo Diesel Filial Campinas #29-5, Grupo Diesel ",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#220:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5005-63",
+          "fonte": "ConsultaWeb#220:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511977772002",
+          "fonte": "ConsultaWeb#220:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "wa.me/5511977772002",
+          "fonte": "ConsultaWeb#220:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "filial com WA próprio",
+      "segundos": 3.401,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "tel_compartilhado",
+      "empresa": "Oficina Piqueno Q #32-6",
+      "empresa_id": 226,
+      "motor": "agente",
+      "resultado_motor": "pendente_sem_busca",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://anuncio-q.example/piqueno",
+      "trecho_resumo": "Oficina Piqueno Q e Auto Peças Irmão compartilham o telefone (11) 98877-6655. WhatsApp https://wa.me/5511988776655. Sem CNPJ no anúncio.",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11988776655",
+          "valor_normalizado": "11988776655",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Oficina Piqueno Homolog, BJ Diesel Homolog, Oficina Piqueno Homolog, BJ Diesel Homolog #5-0, Oficina Piqueno Homolog #5-3, BJ Diesel Homolog #6-0, Oficina Pi",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#221:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511988776655",
+          "fonte": "ConsultaWeb#221:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "wa.me/5511988776655",
+          "fonte": "ConsultaWeb#221:fonte_salva"
+        }
+      ],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "contato compartilhado + WA",
+      "segundos": 1.504,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "multi_anuncios",
+      "empresa": "Transvx Qualidade Logística #32-7",
+      "empresa_id": 227,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500300",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://guia-q.example/maua",
+      "trecho_resumo": "Guia Mauá: Transvx Qualidade Logística tel (11) 93333-1111. Outras empresas: ACME Transportes CNPJ 80.003.646/5003-00; Beta Diesel CNPJ 80.003.646/5004-82. Não ",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11933331111",
+          "valor_normalizado": "11933331111",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Transvx Qualidade Logística #23-7, Transvx Qualidade Logística #25-7, Transvx Qualidade Logística #27-7, Transvx Qualidade Logística #29-7, Transvx Qualidade",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#222:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5004-82",
+          "fonte": "ConsultaWeb#222:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "(11) 93333-1111",
+          "fonte": "ConsultaWeb#222:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "nao_vinculou_terceiro"
+      ],
+      "gold_nota": "página multi-anúncio",
+      "segundos": 1.343,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "sf_conhecido",
+      "empresa": "TESAUTO Qualidade Pecas #31-8",
+      "empresa_id": 213,
+      "motor": "agente",
+      "resultado_motor": "revisto",
+      "cnpj_ficha": "80003646500997",
+      "cnpj_proposto": "80003646500997",
+      "cnpj_esperado": "80003646500997",
+      "evidencia_fonte": "https://tesauto-q.example/",
+      "trecho_resumo": "TESAUTO Qualidade Pecas — CNPJ 80.003.646/5009-97. Já na carteira de teste.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5009-97",
+          "fonte": "ConsultaWeb#223:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5009-97",
+          "fonte": "ConsultaWeb:fonte_salva"
+        }
+      ],
+      "salesforce": "CADASTRO_SEM_COMPRA",
+      "sf_id": "SF_Q_213",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok",
+        "sf_separado"
+      ],
+      "gold_nota": "conhecido Salesforce",
+      "segundos": 14.509,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "wa_botao_texto",
+      "empresa": "Oficina Norte Qualidade #32-9",
+      "empresa_id": 229,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://norte-q.example/",
+      "trecho_resumo": "Oficina Norte Qualidade Mauá. Fale no WhatsApp: https://api.whatsapp.com/send?phone=5511966663003&text=Orcamento CNPJ não informado nesta página.",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11966663003",
+          "valor_normalizado": "11966663003",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Oficina Norte Qualidade #23-9, Oficina Norte Qualidade #25-9, Oficina Norte Qualidade #27-9, Oficina Norte Qualidade #29-9, Oficina Norte Qualidade #30-9, Of",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#224:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511966663003",
+          "fonte": "ConsultaWeb#224:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "api.whatsapp.com/send?phone=5511966663003",
+          "fonte": "ConsultaWeb#224:fonte_salva"
+        }
+      ],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "WA em api.whatsapp com query",
+      "segundos": 4.492,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "insuficiente",
+      "empresa": "Comércio Genérico XYZ #32-10",
+      "empresa_id": 230,
+      "motor": "agente",
+      "resultado_motor": "pendente_sem_busca",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://guia-q.example/xyz",
+      "trecho_resumo": "Comércio Genérico XYZ — anúncio sem CNPJ, sem telefone e sem e-mail.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [],
+      "propostas": [],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "informação insuficiente",
+      "segundos": 1.13,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "wa_apenas_mencao",
+      "empresa": "Retífica Sul Qualidade #32-11",
+      "empresa_id": 231,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://sul-q.example/",
+      "trecho_resumo": "Retífica Sul Qualidade. Celular (11) 97777-4004. Atendemos também por WhatsApp (sem link nesta página).",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11977774004",
+          "valor_normalizado": "11977774004",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Retífica Sul Qualidade #23-11, Retífica Sul Qualidade #25-11, Retífica Sul Qualidade #27-11, Retífica Sul Qualidade #29-11, Retífica Sul Qualidade #30-11, Re",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#226:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "(11) 97777-4004",
+          "fonte": "ConsultaWeb#226:fonte_salva"
+        }
+      ],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "menção a WhatsApp sem link — não marcar WA",
+      "segundos": 1.574,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "email_contador",
+      "empresa": "Usinagem Delta Qualidade #32-12",
+      "empresa_id": 232,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646501020",
+      "cnpj_esperado": "80003646501020",
+      "evidencia_fonte": "https://delta-q.example/",
+      "trecho_resumo": "Usinagem Delta Qualidade. Contabilidade: escritorio@contadorxyz.example.br. CNPJ da empresa 80.003.646/5010-20.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "EMAIL",
+          "valor": "escritorio@contadorxyz.example.br",
+          "valor_normalizado": "escritorio@contadorxyz.example.br",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Usinagem Delta Qualidade #23-12, Usinagem Delta Qualidade #25-12, Usinagem Delta Qualidade #27-12, Usinagem Delta Qualidade #29-12, Usinagem Delta Qualidade ",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#227:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5010-20",
+          "fonte": "ConsultaWeb#227:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_email",
+          "valor": "escritorio@contadorxyz.example.br",
+          "fonte": "ConsultaWeb#227:fonte_salva"
+        }
+      ],
+      "salesforce": "NOVA",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "cnpj_candidato_ok"
+      ],
+      "gold_nota": "e-mail de contador não some; não é contato comercial direto",
+      "segundos": 2.022,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "sf_candidato_provisorio",
+      "empresa": "Oficina Buscada Sem Vinculo #32-13",
+      "empresa_id": 233,
+      "motor": "agente",
+      "resultado_motor": "cadastral_pendente",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "80003646500997",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://diretorio-q.example/buscada",
+      "trecho_resumo": "Oficina Buscada Sem Vinculo Mauá tel (11) 91111-2222. Num diretório aparece também CNPJ 80.003.646/5009-97 sem atribuição clara.",
+      "whatsapp_nas_fontes": false,
+      "whatsapp_recuperado": false,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11911112222",
+          "valor_normalizado": "11911112222",
+          "whatsapp_explicito": false,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Oficina Buscada Sem Vinculo #23-13, Oficina Buscada Sem Vinculo #25-13, Oficina Buscada Sem Vinculo #27-13, Oficina Buscada Sem Vinculo #29-13, Oficina Busca",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#228:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_cnpj",
+          "valor": "80.003.646/5009-97",
+          "fonte": "ConsultaWeb#228:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "(11) 91111-2222",
+          "fonte": "ConsultaWeb#228:fonte_salva"
+        }
+      ],
+      "salesforce": "CADASTRO_SEM_COMPRA",
+      "sf_id": "",
+      "veredicto": "pendencia",
+      "motivos": [],
+      "gold_nota": "CNPJ do SF em trecho ambíguo ≠ conhecida definitiva",
+      "segundos": 1.69,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    },
+    {
+      "caso": "wa_me_simples",
+      "empresa": "Filtros Brida Oficina Q #32-14",
+      "empresa_id": 234,
+      "motor": "agente",
+      "resultado_motor": "pendente_sem_busca",
+      "cnpj_ficha": "",
+      "cnpj_proposto": "",
+      "cnpj_esperado": "",
+      "evidencia_fonte": "https://filtros-q.example/",
+      "trecho_resumo": "Filtros Brida Oficina Q. Peça já: https://wa.me/5511988885555",
+      "whatsapp_nas_fontes": true,
+      "whatsapp_recuperado": true,
+      "whatsapp_ok": true,
+      "whatsapp_perdido": false,
+      "whatsapp_indevido": false,
+      "canais": [
+        {
+          "tipo": "TELEFONE",
+          "valor": "11988885555",
+          "valor_normalizado": "11988885555",
+          "whatsapp_explicito": true,
+          "compartilhado": "também publicado para outra(s) empresa(s) (Filtros Brida Oficina Q #23-14, Filtros Brida Oficina Q #25-14, Filtros Brida Oficina Q #27-14, Filtros Brida Oficina Q #29-14, Filtros Brida Oficina Q #30-1",
+          "confianca_associacao": "CONFLITO",
+          "fonte": "ConsultaWeb#229:fonte_salva",
+          "referencia": "",
+          "confirmacao_humana": "NAO_CONFIRMADO"
+        }
+      ],
+      "propostas": [
+        {
+          "campo": "proposta_agente_telefone",
+          "valor": "5511988885555",
+          "fonte": "ConsultaWeb#229:fonte_salva"
+        },
+        {
+          "campo": "proposta_agente_whatsapp",
+          "valor": "wa.me/5511988885555",
+          "fonte": "ConsultaWeb#229:fonte_salva"
+        }
+      ],
+      "salesforce": "",
+      "sf_id": "",
+      "veredicto": "acerto",
+      "motivos": [
+        "sem_cnpj_como_esperado"
+      ],
+      "gold_nota": "só WA publicado",
+      "segundos": 2.8,
+      "custo_usd": 0,
+      "fonte": "salva_nao_google_nova"
+    }
+  ],
+  "limitacao": "Fontes salvas (reprocessamento). Não mede descoberta Google nova."
+}
