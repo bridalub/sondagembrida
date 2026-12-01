@@ -299,20 +299,34 @@ def conferir(pesquisa):
             if fr and "erro" not in fr:
                 incluidas = int(fr.get("plan_searches_left") or 0)
                 from prospeccao.services.descoberta_google import busca_reserva_identificacao
-                if incluidas <= 0 and busca_reserva_identificacao(pesquisa) is not None:
-                    from prospeccao.services.descoberta_google import max_descoberta_reserva
-                    n_desc = max_descoberta_reserva()
-                    avisos.append(
-                        f"Franquia SerpApi incluída esgotada (plano {fr.get('plan_name')}): a busca segue "
-                        "automaticamente pela busca web da OpenAI, dentro do teto financeiro — "
-                        + (f"até {n_desc} consulta(s) de empresas novas por execução e " if n_desc else "")
-                        + "1 busca por empresa para identificar o CNPJ.")
-                elif incluidas <= 0:
-                    imp.append(_imp(
-                        f"Franquia SerpApi incluída esgotada (plano {fr.get('plan_name')}, "
-                        f"buscas do plano restantes 0)",
-                        "descoberta Google",
-                        "Aguarde a renovação do plano já contratado. Não comprar crédito nem mudar de plano."))
+                if incluidas <= 0:
+                    from prospeccao.agente import config as motor_cfg
+                    # Motor agente: não gasta OpenAI automaticamente só porque o Google acabou.
+                    # Opt-in explícito: PROSPECCAO_AGENTE_PERMITIR_FALLBACK_OPENAI=1
+                    if motor_cfg.ativo() and os.getenv(
+                            "PROSPECCAO_AGENTE_PERMITIR_FALLBACK_OPENAI", "").strip() != "1":
+                        imp.append(_imp(
+                            f"Franquia SerpApi incluída esgotada (plano {fr.get('plan_name')}, "
+                            f"buscas do plano restantes 0) — motor agente ativo",
+                            "descoberta Google / agente",
+                            "Aguarde a renovação da franquia incluída, volte "
+                            "PROSPECCAO_MOTOR_PESQUISA=classico, ou autorize "
+                            "PROSPECCAO_AGENTE_PERMITIR_FALLBACK_OPENAI=1 (consome teto de IA). "
+                            "Não comprar crédito nem mudar de plano."))
+                    elif busca_reserva_identificacao(pesquisa) is not None:
+                        from prospeccao.services.descoberta_google import max_descoberta_reserva
+                        n_desc = max_descoberta_reserva()
+                        avisos.append(
+                            f"Franquia SerpApi incluída esgotada (plano {fr.get('plan_name')}): a busca segue "
+                            "automaticamente pela busca web da OpenAI, dentro do teto financeiro — "
+                            + (f"até {n_desc} consulta(s) de empresas novas por execução e " if n_desc else "")
+                            + "1 busca por empresa para identificar o CNPJ.")
+                    else:
+                        imp.append(_imp(
+                            f"Franquia SerpApi incluída esgotada (plano {fr.get('plan_name')}, "
+                            f"buscas do plano restantes 0)",
+                            "descoberta Google",
+                            "Aguarde a renovação do plano já contratado. Não comprar crédito nem mudar de plano."))
                 else:
                     info.append(
                         f"Franquia incluída ({fr.get('plan_name')}): {incluidas} de "

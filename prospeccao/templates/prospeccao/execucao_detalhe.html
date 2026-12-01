@@ -23,11 +23,12 @@
   </div>
 </header>
 
-{% if ex.ativa %}<div class="faixa info" role="status"><strong>Em andamento</strong> — etapa: {{ ex.etapa|default:"aguardando processamento" }}. Esta página se atualiza a cada 5 segundos; os primeiros achados aparecem antes do fim.</div>
+{% if ex.ativa %}<div class="faixa info" role="status"><strong>Em andamento</strong> — etapa: {{ ex.progresso.etapa_ux_rotulo|default:ex.etapa|default:"aguardando processamento" }}. Esta página se atualiza a cada 5 segundos; os primeiros achados aparecem antes do fim.</div>
 {% elif ex.status == "BLOQUEADA" %}<div class="faixa aviso" role="status"><strong>Não iniciada.</strong> {{ ex.mensagem }} Nenhuma página foi lida.</div>
 {% elif motivo %}<div class="faixa aviso" role="status"><strong>{{ motivo }}.</strong> {{ mensagem_ex }}</div>
 {% elif not ex.completa %}<div class="faixa aviso" role="status"><strong>{% if ex.resultados or ex.consultas %}Resultado parcial.{% else %}Nenhuma consulta foi realizada.{% endif %}</strong> {{ ex.mensagem }}</div>
 {% endif %}
+{% if ex.progresso.motor %}<p class="pq-nota" style="margin:-6px 0 12px">Motor: {% if ex.progresso.motor == "agente" %}agente LangGraph ({{ ex.progresso.motor_versao|default:"agente" }}){% else %}clássico ({{ ex.progresso.motor_versao|default:"google-v1" }}){% endif %}{% if ex.progresso.etapa_ux_rotulo and not ex.ativa %} · última etapa: {{ ex.progresso.etapa_ux_rotulo }}{% endif %}</p>{% endif %}
 {% if painel.aviso_carteira %}<p class="pq-nota" style="margin:-6px 0 12px">{{ painel.aviso_carteira }}</p>{% endif %}
 
 <section class="pq-kpis" aria-label="Resultado">

@@ -8,6 +8,10 @@ staticfiles/
 diagnostico/dados/
 diagnostico/saida/
 logs/
+# saídas de avaliação com dados operacionais (não versionar)
+prospeccao/agente/eval/saida_*.json
+_*_diag*.py
+_tmp_*.py
 
 # anexos enviados (orçamentos) e arquivos de usuários
 media/

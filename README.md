@@ -14,8 +14,8 @@ abordagem, com histórico de contatos e retornos. A análise e a reativação da
 pip install -r requirements.txt
 # PostgreSQL local de desenvolvimento (Docker), acessível só em 127.0.0.1:
 docker run -d --name brida-prospeccao-pg -e POSTGRES_DB=carteira -e POSTGRES_USER=carteira `
-  -e POSTGRES_PASSWORD=<senha> -p 127.0.0.1:55432:5432 -v brida_prospeccao_pg:/var/lib/postgresql/data postgres:16-alpine
-copy .env.example .env      # preencha DJANGO_SECRET_KEY e POSTGRES_* (porta 55432)
+  -e POSTGRES_PASSWORD=<senha> -p 127.0.0.1:55434:5432 -v brida_prospeccao_pg:/var/lib/postgresql/data postgres:16-alpine
+copy .env.example .env      # preencha DJANGO_SECRET_KEY e POSTGRES_* (porta host 55434; Compose usa db:5432)
 python manage.py migrate    # cria tabelas + fontes, catálogo e regras iniciais
 python manage.py createsuperuser
 python manage.py runserver

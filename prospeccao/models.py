@@ -703,3 +703,37 @@ class DecisaoRevisao(models.Model):
 
     class Meta:
         ordering = ["-criada_em"]
+
+
+class CheckpointAgente(models.Model):
+    """Estado operacional do motor agente (LangGraph). Não é a carteira comercial.
+
+    Guarda progresso de descoberta/investigação para retomada. A fonte de verdade
+    das empresas continua em Empresa / CanalEmpresa / SelecaoPesquisa / Oportunidade.
+    """
+
+    class Tipo(models.TextChoices):
+        DESCOBERTA = "DESCOBERTA", "Descoberta"
+        INVESTIGACAO = "INVESTIGACAO", "Investigação"
+
+    pesquisa = models.ForeignKey(Pesquisa, on_delete=models.CASCADE, related_name="checkpoints_agente")
+    execucao = models.ForeignKey(Execucao, null=True, blank=True, on_delete=models.SET_NULL,
+                                 related_name="checkpoints_agente")
+    empresa = models.ForeignKey("carteira.Empresa", null=True, blank=True, on_delete=models.CASCADE,
+                                related_name="checkpoints_agente")
+    tipo = models.CharField(max_length=20, choices=Tipo.choices, default=Tipo.INVESTIGACAO)
+    thread_id = models.CharField(max_length=80, db_index=True)
+    estado = models.JSONField(default=dict, blank=True)
+    versao_prompt = models.CharField(max_length=40, blank=True)
+    versao_agente = models.CharField(max_length=40, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["pesquisa", "thread_id"], name="checkpoint_agente_thread_unica"),
+        ]
+        ordering = ["-atualizado_em"]
+
+    def __str__(self):
+        return f"Checkpoint {self.tipo} {self.thread_id}"

@@ -436,8 +436,19 @@ def selecionar(execucao, ctx, est, on_lote=None):
     if dg.eh_google(busca):
         # descoberta comercial pelo Google (fonte principal); a Receita só complementa/identifica
         est.multi_frente = len(frentes) > 1
-        dg.descobrir(execucao, ctx, est, frentes, plano, carga, set(municipios), set(sits), busca, site,
-                     est.orcamento, on_lote, dg.cota_por_frente(pesquisa, len(frentes)))
+        from prospeccao.agente import config as motor_cfg
+        motor_escolhido = motor_cfg.gravar_motor(execucao)
+        if motor_escolhido == motor_cfg.MOTOR_AGENTE:
+            from prospeccao.agente import motor as agente_motor
+            ctx.log("Descoberta pelo motor agente (LangGraph); o clássico não roda nesta execução",
+                    fonte="selecao")
+            agente_motor.descobrir(execucao, ctx, est, frentes, plano, carga, set(municipios), set(sits),
+                                   busca, site, est.orcamento, on_lote,
+                                   dg.cota_por_frente(pesquisa, len(frentes)))
+        else:
+            motor_cfg.gravar_motor(execucao, motor_cfg.MOTOR_CLASSICO)
+            dg.descobrir(execucao, ctx, est, frentes, plano, carga, set(municipios), set(sits), busca, site,
+                         est.orcamento, on_lote, dg.cota_por_frente(pesquisa, len(frentes)))
         if not pesquisa.fontes.filter(codigo="receita_cnpj").exists():
             ctx.log("Varredura da base Receita desligada nesta pesquisa (fonte não marcada): descobertas só do Google",
                     fonte="selecao")

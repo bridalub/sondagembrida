@@ -53,6 +53,20 @@
 
    As decisões do gestor (incluir, retirar ou corrigir a aderência, com motivo) prevalecem e ficam registradas.
 
+## Motor agente (LangGraph) — ativação controlada
+
+`PROSPECCAO_MOTOR_PESQUISA=classico` (padrão) ou `agente`.
+
+- **Pacote:** `prospeccao/agente/` (planejamento, investigação por empresa, ferramentas, harness).
+- **Flag:** congelada em `Execucao.progresso['motor']` no início; os dois motores **não** rodam juntos.
+- **O que muda no agente:** filas de consulta por atividade × município (inclui agro pertinente),
+  investigação adaptativa com LangGraph, contexto compacto por empresa, checkpoints em
+  `CheckpointAgente` (estado operacional — **não** é segunda carteira), etapas UX legíveis.
+- **O que permanece:** SerpApi, leitor de sites, BrasilAPI/Receita, cruzamento Salesforce local,
+  `processar_item`, filas comerciais, meta, continuação automática do worker.
+- **Ligar/desligar:** altere a variável no `.env` e reinicie web/worker. Dados já gravados ficam.
+- **Dependências:** `langgraph>=1.2.24,<2` e `langchain-core>=1.4.7,<2` em `requirements.txt`.
+
 ## Descoberta pelo Google (fonte principal) e investigação dirigida pela IA
 
 `PROSPECCAO_BUSCA_PROVEDOR=google` + `SERPAPI_API_KEY` (`prospeccao/services/descoberta_google.py`).
