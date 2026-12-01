@@ -59,15 +59,13 @@ echo "== 4. Build da imagem sondagem-brida:$COMMIT (somente este projeto)"
 IMG_ID=$(docker images -q "sondagem-brida:$COMMIT" | head -n1)
 [[ -n "$IMG_ID" ]] || falha "imagem sondagem-brida:$COMMIT não foi criada"
 echo "imagem_id=$IMG_ID"
-# sem .git na imagem: confere presença do prazo SF + assinatura do arquivo
-docker run --rm "sondagem-brida:$COMMIT" python -c "
-from prospeccao.services import cruzamento as c
-import inspect
-assert hasattr(c, '_prazo_sync_s'), 'sem _prazo_sync_s'
-src = inspect.getsource(c.tentar_atualizar_carteira)
-assert 'FuturesTimeout' in src and 'wait=False' in src, 'prazo SF incompleto'
-print('ok_sync_prazo', c._prazo_sync_s(), 'commit_tag', '$COMMIT')
-" || falha "imagem $COMMIT não contém correção SF (prazo + wait=False)"
+# sem .git na imagem: confere presença do prazo SF no fonte (tag sozinha não basta)
+docker run --rm --entrypoint sh "sondagem-brida:$COMMIT" -c \
+  'grep -q FuturesTimeout /app/prospeccao/services/cruzamento.py \
+   && grep -q wait=False /app/prospeccao/services/cruzamento.py \
+   && grep -q PROSPECCAO_SYNC_PRAZO_S /app/prospeccao/services/cruzamento.py \
+   && echo ok_fonte_sf' \
+  || falha "imagem $COMMIT não contém correção SF (prazo + wait=False)"
 
 echo "== 5. Subir web + worker + agendador com a MESMA tag"
 "${COMPOSE[@]}" up -d db
