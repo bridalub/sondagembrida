@@ -91,6 +91,9 @@ def cruzamento_atual():
 TIMEOUT_AUTENTICACAO_S = 20
 TIMEOUT_LEITURA_S = 120
 TENTATIVAS_AUTENTICACAO = 2
+# Prazo máximo da tentativa inteira (auth + queries + retentativas + import).
+# Ao estourar, a busca segue com a última carteira íntegra — não exige login SF ok.
+PRAZO_SYNC_PADRAO_S = 90
 
 
 def reconciliar_selecoes():
@@ -125,24 +128,31 @@ def _aviso_base_local():
                    "Estes resultados não estão confirmados como novos.")
 
 
-def tentar_atualizar_carteira(permitir_rede=None):
-    """Uma leitura no início da pesquisa. Falha ou lote vazio não substitui a última base íntegra."""
+def _prazo_sync_s():
+    import os
+    bruto = os.getenv("PROSPECCAO_SYNC_PRAZO_S")
+    try:
+        if bruto is not None and str(bruto).strip() != "":
+            # Valor explícito (inclui testes curtos); produção define 90 no .env.
+            return max(1, int(bruto))
+        return PRAZO_SYNC_PADRAO_S
+    except ValueError:
+        return PRAZO_SYNC_PADRAO_S
+
+
+def _sincronizar_carteira_sf():
+    """Corpo da sincronização (pode rodar em thread). Não substitui carteira por lote parcial/vazio.
+
+    Leads e demais leituras auxiliares podem gravar mesmo se a carteira de contas
+    não for substituída nesta rodada; falha de lead não reverte contas já íntegras.
+    """
     import socket
-    import sys
-    automatico = permitir_rede is None
-    if permitir_rede is None:
-        permitir_rede = "test" not in sys.argv
-    if not permitir_rede:
-        return _aviso_base_local()
-    if automatico:
-        # a sincronização de hora em hora (Agendador do Windows) mantém a carteira fresca: a busca não lê o Salesforce
-        import os
-        janela = int(os.getenv("PROSPECCAO_SYNC_JANELA_MIN", "70"))
-        quando = ultima_sincronizacao_clientes()
-        if quando and timezone.now() - quando <= timedelta(minutes=janela):
-            return True, (f"Carteira sincronizada às {timezone.localtime(quando).strftime('%H:%M')} "
-                          "pela atualização automática.")
+    import threading
+    from django.db import connection
     from carteira.services import importacao, salesforce
+    # Em thread do prazo: fecha a conexão herdada e abre outra. No caminho inline (testes) não fecha.
+    if threading.current_thread() is not threading.main_thread():
+        connection.close()
     ultimo = ""
     for _tentativa in range(TENTATIVAS_AUTENTICACAO):
         anterior = socket.getdefaulttimeout()
@@ -153,8 +163,24 @@ def tentar_atualizar_carteira(permitir_rede=None):
             registros, query = salesforce.buscar_accounts(sf, {})
             existentes = Empresa.objects.filter(salesforce_id__isnull=False).count()
             if not registros and existentes:
+                # tenta leads mesmo sem trocar a carteira de contas
+                try:
+                    leads, _ = salesforce.buscar_leads(sf)
+                    if leads:
+                        importacao.importar_leads(
+                            leads, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao")
+                except Exception:
+                    pass
                 return False, "Sincronização vazia; a carteira local anterior foi preservada."
             if existentes and 0 < len(registros) < existentes:
+                # parcial de contas: não substitui a carteira vigente; leads ainda podem atualizar
+                try:
+                    leads, _ = salesforce.buscar_leads(sf)
+                    if leads:
+                        importacao.importar_leads(
+                            leads, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao")
+                except Exception:
+                    pass
                 _ok, aviso = _aviso_base_local()
                 return False, ("Sincronização parcial não substitui a carteira completa. " + aviso)
             importacao.importar_clientes(
@@ -179,7 +205,51 @@ def tentar_atualizar_carteira(permitir_rede=None):
     _ok, aviso = _aviso_base_local()
     if ultimo and "não há carteira" in aviso:
         aviso = f"{aviso} Tentativa de atualização: {ultimo}."
+    elif ultimo:
+        aviso = f"{aviso} Tentativa de atualização: {ultimo}."
     return False, aviso
+
+
+def tentar_atualizar_carteira(permitir_rede=None):
+    """Uma leitura no início da pesquisa. Falha, prazo esgotado ou lote vazio não substituem a base íntegra.
+
+    A descoberta NÃO exige login Salesforce bem-sucedido: ao estourar PROSPECCAO_SYNC_PRAZO_S
+    (padrão 90s, cobrindo auth + consultas + retentativas), segue com a última carteira e informa a data.
+    """
+    import os
+    import sys
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
+
+    automatico = permitir_rede is None
+    if permitir_rede is None:
+        permitir_rede = "test" not in sys.argv
+    if not permitir_rede:
+        return _aviso_base_local()
+    if automatico:
+        # sincronização de hora em hora mantém a carteira fresca: a busca não lê o Salesforce
+        janela = int(os.getenv("PROSPECCAO_SYNC_JANELA_MIN", "70"))
+        quando = ultima_sincronizacao_clientes()
+        if quando and timezone.now() - quando <= timedelta(minutes=janela):
+            return True, (f"Carteira sincronizada às {timezone.localtime(quando).strftime('%H:%M')} "
+                          "pela atualização automática.")
+    prazo = _prazo_sync_s()
+    # Django TestCase: a thread não vê a transação do teste. Sync inline salvo no teste do prazo.
+    if "test" in sys.argv and not os.getenv("PROSPECCAO_SYNC_TESTAR_PRAZO"):
+        return _sincronizar_carteira_sf()
+    # wait=False no shutdown: senão o with/__exit__ ainda espera a query_all terminar
+    # (causa da retenção ~10 min na execução #11 após auth ok).
+    pool = ThreadPoolExecutor(max_workers=1)
+    fut = pool.submit(_sincronizar_carteira_sf)
+    try:
+        return fut.result(timeout=prazo)
+    except FuturesTimeout:
+        _ok, aviso = _aviso_base_local()
+        return False, (
+            f"Prazo de {prazo}s esgotado na atualização Salesforce "
+            f"(autenticação, consultas e retentativas). A descoberta segue sem novo login. {aviso}"
+        )
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
 
 class SalesforceIndisponivel(Exception):

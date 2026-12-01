@@ -1,4 +1,5 @@
 """Fluxo Google → CNPJ → situação cadastral → Salesforce, com dados isolados."""
+import os
 from datetime import date, timedelta
 from types import SimpleNamespace
 from unittest import mock
@@ -341,7 +342,8 @@ class FluxoIdentificacaoTests(_ApoioFluxo, TestCase):
         self.assertIn(timezone.localtime(quando).strftime("%d/%m/%Y"), aviso)
         self.assertTrue(Empresa.objects.filter(pk=a.pk).exists())
         with mock.patch("carteira.services.salesforce.conectar", return_value=object()), \
-                mock.patch("carteira.services.salesforce.buscar_accounts", return_value=([{"Id": "x"}], "q")):
+                mock.patch("carteira.services.salesforce.buscar_accounts", return_value=([{"Id": "x"}], "q")), \
+                mock.patch("carteira.services.salesforce.buscar_leads", return_value=([], "q")):
             ok_parcial, aviso_parcial = cz.tentar_atualizar_carteira(permitir_rede=True)
         self.assertFalse(ok_parcial)
         self.assertIn("parcial", aviso_parcial)
@@ -354,6 +356,27 @@ class FluxoIdentificacaoTests(_ApoioFluxo, TestCase):
         self.assertIn("Cruzamento pendente", aviso_sem)
         solta = self.empresa("Ainda sem documento")
         self.assertEqual(dm.classificacao_salesforce(solta)["codigo"], "cruzamento_pendente")
+
+    def test_sync_prazo_esgotado_segue_com_carteira(self):
+        """Exec. #11: auth ok + query longa retinha a descoberta; o prazo global libera o fluxo."""
+        import time
+        quando = timezone.now() - timedelta(days=2)
+        Importacao.objects.filter(tipo=Importacao.Tipo.CLIENTES).update(finalizado_em=quando)
+        self.empresa("Conta Prazo", cnpj=doc("303030300001"), salesforce_id="001000000000099")
+
+        def _lento():
+            time.sleep(5)
+            return True, "não deveria chegar"
+
+        with mock.patch.dict(os.environ, {
+            "PROSPECCAO_SYNC_PRAZO_S": "1",
+            "PROSPECCAO_SYNC_TESTAR_PRAZO": "1",
+        }), mock.patch("prospeccao.services.cruzamento._sincronizar_carteira_sf", side_effect=_lento):
+            ok, aviso = cz.tentar_atualizar_carteira(permitir_rede=True)
+        self.assertFalse(ok)
+        self.assertIn("Prazo de 1s esgotado", aviso)
+        self.assertIn(timezone.localtime(quando).strftime("%d/%m/%Y"), aviso)
+        self.assertIn("segue", aviso.lower())
 
     def test_formato_invalido_nao_e_cnpj_ausente(self):
         e = self.empresa("Numero ruim")
