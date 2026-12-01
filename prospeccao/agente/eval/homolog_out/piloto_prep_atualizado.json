@@ -1,0 +1,30 @@
+{
+  "premissa_corrigida": {
+    "producao": "Com SerpApi sem saldo, o clássico já troca para openai_web_search (trocar_descoberta / busca_reserva_identificacao).",
+    "agente": "Reutiliza dg.descobrir — mesmo fallback, sem duplicar provedor.",
+    "rotulo": "ConsultaWeb.provedor=openai_web_search; não apresentar como Google/SerpApi."
+  },
+  "validacao_botao": {
+    "artefato": "valida_busca_ia_botao.json",
+    "execucao_id": 12,
+    "motor": "classico (padrão)",
+    "status": "CONCLUIDA",
+    "consultaweb": {
+      "openai_web_search": {"n": 4, "finalidades": ["DESCOBERTA", "COMPLEMENTAR"]},
+      "google_serpapi": 0
+    },
+    "serpapi_especifica": "pendente_ate_haver_saldo"
+  },
+  "publicacao": {
+    "motor_padrao": "classico",
+    "PROSPECCAO_MOTOR_PESQUISA": "não definir (ou classico)",
+    "agente_padrao": false,
+    "ativacao_agente": "após resultado do piloto"
+  },
+  "alteracoes_codigo": [
+    "prontidao: franquia 0 + OpenAI disponível = aviso (clássico e agente), não bloqueio total",
+    "motor congelado na execução (cursor/parametros/progresso) vence o env",
+    "ferramenta buscar_google reporta provedor real",
+    "logs de descoberta não rotulam OpenAI como Google"
+  ]
+}

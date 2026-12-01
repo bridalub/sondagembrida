@@ -29,10 +29,27 @@ def enfileirar(pesquisa, gatilho=Execucao.Gatilho.MANUAL, usuario=None, parametr
     if ultima is not None and ultima.status == Execucao.Status.INTERROMPIDA:
         # retomada: vinculada à anterior; consultas já feitas e o orçamento acumulado continuam contando
         parametros.setdefault("retomada_de", ultima.pk)
+        # retomada herda o motor já congelado da execução interrompida
+        motor_ant = ((ultima.progresso or {}).get("motor") or (ultima.parametros or {}).get("motor") or "")
+        if motor_ant and "motor" not in parametros:
+            parametros["motor"] = motor_ant
+    progresso = {}
+    try:
+        from prospeccao.agente import config as motor_cfg
+        motor = motor_cfg._norm_motor(parametros.get("motor")) or motor_cfg.motor_preferido_pesquisa(pesquisa)
+        if motor:
+            parametros["motor"] = motor
+            progresso = {
+                "motor": motor,
+                "motor_versao": motor_cfg.VERSAO_AGENTE if motor == motor_cfg.MOTOR_AGENTE else "google-v1",
+            }
+    except Exception:
+        progresso = {}
     try:
         with transaction.atomic():
-            return Execucao.objects.create(pesquisa=pesquisa, gatilho=gatilho, solicitada_por=usuario,
-                                           parametros=parametros), True
+            return Execucao.objects.create(
+                pesquisa=pesquisa, gatilho=gatilho, solicitada_por=usuario,
+                parametros=parametros, progresso=progresso), True
     except IntegrityError:
         return Execucao.objects.filter(pesquisa=pesquisa, status__in=Execucao.ATIVOS).first(), False
 

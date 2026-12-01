@@ -35,6 +35,17 @@ class ConfigMotorTests(TestCase):
             self.assertEqual(config.motor_da_execucao(ex), config.MOTOR_AGENTE)
             self.assertEqual(config.gravar_motor(ex), config.MOTOR_AGENTE)
 
+    def test_motor_da_pesquisa_vence_env(self):
+        p = Pesquisa.objects.create(
+            nome="T2", cidades="Mauá", uf="SP", modo="PLANEJADA",
+            cursor={"motor": "agente"})
+        ex = Execucao.objects.create(pesquisa=p, parametros={})
+        with mock.patch.dict(os.environ, {config.ENV_MOTOR: "classico"}):
+            self.assertEqual(config.motor_inicial(ex), config.MOTOR_AGENTE)
+            self.assertEqual(config.gravar_motor(ex), config.MOTOR_AGENTE)
+        with mock.patch.dict(os.environ, {config.ENV_MOTOR: "classico"}):
+            self.assertEqual(config.gravar_motor(ex, config.MOTOR_CLASSICO), config.MOTOR_AGENTE)
+
 
 class PlanejamentoTests(TestCase):
     def setUp(self):

@@ -1043,7 +1043,10 @@ def descobrir(execucao, ctx, est, frentes, plano, carga, municipios, sits, busca
                 filas[f.pk][destino:destino] = ([(q2, "openai", 0)] if via_ia["ativa"]
                                                 else [(q2, "local", 0), (q2, "organico", 0)])
                 ctx.log(f"[{f.nome}] IA escolheu nova consulta: {q2}", fonte="descoberta_google")
-    ctx.log(f"Descoberta Google: {len(feitas)} consulta(s); {stats}", fonte="descoberta_google")
+    origem_resumo = (
+        "OpenAI (busca web)" if via_ia.get("ativa") else "Google/SerpApi"
+    )
+    ctx.log(f"Descoberta {origem_resumo}: {len(feitas)} consulta(s); {stats}", fonte="descoberta_google")
     pend = pendentes()
     anteriores = ConsultaWeb.objects.filter(
         pesquisa=pesquisa, provedor="google_serpapi", finalidade="DESCOBERTA", status="OK").count()

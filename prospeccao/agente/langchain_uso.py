@@ -52,7 +52,9 @@ def ferramentas_langchain(kit) -> list[StructuredTool]:
         return r.dados if r.ok else {"erro": r.erro, "pendencia": r.pendencia}
 
     return [
-        _wrap("buscar_google", "Buscar no Google via SerpApi (adaptador existente).",
+        _wrap("buscar_google",
+              "Busca web pelo conector ativo da execução (SerpApi ou reserva OpenAI). "
+              "A origem real vem no campo provedor — não assumir Google.",
               buscar_google, BuscarGoogleArgs),
         _wrap("ler_url", "Ler URL pública com o leitor seguro da aplicação.",
               ler_url, LerUrlArgs),

@@ -44,12 +44,19 @@ class KitFerramentas:
 
     def buscar_google(self, consulta: str, *, modalidade: str = "organico", inicio: int = 0,
                      local: str = "", finalidade: str = "COMPLEMENTAR") -> RespostaFerramenta:
+        """Busca web pelo conector ativo da execução (SerpApi ou reserva OpenAI).
+
+        O nome histórico é buscar_google; a origem real é `provedor`/`codigo` do conector
+        (ex.: google_serpapi ou openai_web_search). Nunca rotular OpenAI como Google.
+        """
         from prospeccao.services import orcamento as orcm
+        provedor = getattr(self.busca, "codigo", "") or "busca"
+        acao = "buscar_web"
         if self.busca is None or self.orc is None:
-            return RespostaFerramenta(False, "buscar_google", erro="busca indisponível")
+            return RespostaFerramenta(False, acao, erro="busca indisponível", dados={"provedor": provedor})
         q = (consulta or "").strip()
         if not q:
-            return RespostaFerramenta(False, "buscar_google", erro="consulta vazia")
+            return RespostaFerramenta(False, acao, erro="consulta vazia", dados={"provedor": provedor})
         contexto = {"modalidade": modalidade, "inicio": int(inicio or 0)}
         if local:
             contexto["local"] = local
@@ -61,21 +68,30 @@ class KitFerramentas:
         except Exception as e:
             from prospeccao.conectores.base import FonteIndisponivel, OrcamentoEsgotado
             if isinstance(e, OrcamentoEsgotado):
-                return RespostaFerramenta(False, "buscar_google", erro=str(e), pendencia="orcamento")
+                return RespostaFerramenta(False, acao, erro=str(e), pendencia="orcamento",
+                                          dados={"provedor": provedor})
             if isinstance(e, FonteIndisponivel):
                 ra = getattr(e, "retry_after", None) or getattr(e, "aguardar_segundos", None)
                 return RespostaFerramenta(
-                    False, "buscar_google", erro=str(e), pendencia="429",
-                    retomada_em=str(ra or ""))
-            return RespostaFerramenta(False, "buscar_google", erro=f"{type(e).__name__}: {e}"[:300])
+                    False, acao, erro=str(e), pendencia="429",
+                    retomada_em=str(ra or ""), dados={"provedor": provedor})
+            return RespostaFerramenta(False, acao, erro=f"{type(e).__name__}: {e}"[:300],
+                                      dados={"provedor": provedor})
 
         reg = getattr(self.orc, "ultimo_registro", None)
         itens = [r for r in res if isinstance(r, dict)]
         analise = dict(getattr(res, "analise", None) or {})
         if reg is not None:
             analise = {**analise, **(reg.analise or {})}
-        return RespostaFerramenta(True, "buscar_google", dados={
+        provedor_reg = getattr(reg, "provedor", None) or provedor
+        return RespostaFerramenta(True, acao, dados={
             "consulta": q,
+            "provedor": provedor_reg,
+            "rotulo": (
+                "busca web da OpenAI" if provedor_reg == "openai_web_search"
+                else "Google via SerpApi" if provedor_reg == "google_serpapi"
+                else provedor_reg
+            ),
             "modalidade": modalidade,
             "inicio": inicio,
             "itens": itens,
@@ -321,7 +337,7 @@ class KitFerramentas:
 
 def catalogo_ferramentas() -> list[dict[str, str]]:
     return [
-        {"nome": "buscar_google", "desc": "Buscar no Google via SerpApi (local/orgânico)"},
+        {"nome": "buscar_google", "desc": "Busca web pelo conector ativo (SerpApi ou OpenAI reserva); provedor real no retorno"},
         {"nome": "ler_url", "desc": "Ler uma URL pública com o leitor seguro"},
         {"nome": "recuperar_fontes_salvas", "desc": "Recuperar respostas/páginas já salvas"},
         {"nome": "consultar_candidatos_locais", "desc": "Candidatos na base cadastral local"},

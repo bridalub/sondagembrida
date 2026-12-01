@@ -494,6 +494,12 @@ def executar(execucao_id):
         ctx.log(a, "AVISO", "preparacao")
     for i in conf["info"]:
         ctx.log(i, "INFO", "preparacao")
+    from prospeccao.agente import config as motor_cfg
+    motor_efetivo = motor_cfg.gravar_motor(execucao)
+    ctx.log(
+        f"Motor congelado nesta execução: {motor_efetivo} "
+        f"(env do processo não substitui essa escolha)",
+        "INFO", "motor")
     _ok_sync, aviso_sync = cz.tentar_atualizar_carteira()
     atual, quando, horas = cz.cruzamento_atual()
     ctx.log(aviso_sync, "AVISO" if not _ok_sync else "INFO")

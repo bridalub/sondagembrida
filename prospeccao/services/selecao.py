@@ -437,6 +437,7 @@ def selecionar(execucao, ctx, est, on_lote=None):
         # descoberta comercial pelo Google (fonte principal); a Receita só complementa/identifica
         est.multi_frente = len(frentes) > 1
         from prospeccao.agente import config as motor_cfg
+        # Congelado na execução manda; env só entra se ainda não houver motor gravado.
         motor_escolhido = motor_cfg.gravar_motor(execucao)
         if motor_escolhido == motor_cfg.MOTOR_AGENTE:
             from prospeccao.agente import motor as agente_motor
@@ -446,11 +447,18 @@ def selecionar(execucao, ctx, est, on_lote=None):
                                    busca, site, est.orcamento, on_lote,
                                    dg.cota_por_frente(pesquisa, len(frentes)))
         else:
-            motor_cfg.gravar_motor(execucao, motor_cfg.MOTOR_CLASSICO)
+            ctx.log("Descoberta pelo motor clássico; o agente não roda nesta execução",
+                    fonte="selecao")
             dg.descobrir(execucao, ctx, est, frentes, plano, carga, set(municipios), set(sits), busca, site,
                          est.orcamento, on_lote, dg.cota_por_frente(pesquisa, len(frentes)))
         if not pesquisa.fontes.filter(codigo="receita_cnpj").exists():
-            ctx.log("Varredura da base Receita desligada nesta pesquisa (fonte não marcada): descobertas só do Google",
+            origem = "busca web (Google/SerpApi e/ou reserva OpenAI conforme franquia)"
+            if getattr(est, "busca_id_reserva", None) or (getattr(busca, "codigo", "") == "openai_web_search"):
+                origem = "busca web da OpenAI (reserva; não é Google/SerpApi)"
+            elif getattr(busca, "codigo", "") == "google_serpapi":
+                origem = "Google via SerpApi"
+            ctx.log(f"Varredura da base Receita desligada nesta pesquisa (fonte não marcada): "
+                    f"descobertas pela {origem}",
                     fonte="selecao")
             return
     import math

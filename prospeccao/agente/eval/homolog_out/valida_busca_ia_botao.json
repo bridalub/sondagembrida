@@ -1,0 +1,197 @@
+{
+  "ok": true,
+  "db": {
+    "name": "carteira",
+    "port": "55434"
+  },
+  "pesquisa_id": 5,
+  "execucao_id": 12,
+  "status": "CONCLUIDA",
+  "completa": true,
+  "motor_congelado": "classico",
+  "motor_env_padrao": "classico",
+  "mensagem": "Meta atingida: leads com CNPJ ativo, cruzados com a carteira e com contato",
+  "limites": [],
+  "consultas_campo_execucao": {
+    "site_publico": 8
+  },
+  "custo": "0.0000",
+  "prontidao_avisos": [
+    "Franquia SerpApi incluída esgotada (plano Free Plan): a busca segue automaticamente pela busca web da OpenAI, dentro do teto financeiro — até 2 consulta(s) de empresas novas por execução e 1 busca por empresa para identificar o CNPJ. Origem dos resultados: openai_web_search (não é Google/SerpApi).",
+    "Carteira Salesforce local: 38811 contas, sincronizada em 18/11/2026 17:31 (há 13 dia(s), não é recente): o sistema tenta atualizar no início e, se o Salesforce falhar, usa esta carteira para separar conhecidos"
+  ],
+  "prontidao_info": [
+    "Disco: 803.9 GB livres em C:\\",
+    "Google registrado hoje neste sistema: 0 requisição(ões). Não há teto diário interno. O limite é a franquia incluída da conta SerpApi.",
+    "Google/SerpApi: US$ 0 por busca. Preço zero ainda consome uma requisição da franquia; não é chamada ilimitada e não é o orçamento de IA.",
+    "Orçamento de IA desta pesquisa: teto US$ 0.20, já registrado US$ 0.0000, disponível US$ 0.2000; saldo global restante US$ 0.8583"
+  ],
+  "serpapi_configurada": true,
+  "openai_configurada": true,
+  "consultaweb_por_provedor": {
+    "openai_web_search": {
+      "n": 4,
+      "ok": 4,
+      "falha": 0,
+      "finalidades": [
+        "COMPLEMENTAR",
+        "DESCOBERTA"
+      ]
+    }
+  },
+  "amostra_cw": [
+    {
+      "id": 128,
+      "provedor": "openai_web_search",
+      "finalidade": "DESCOBERTA",
+      "status": "OK",
+      "consulta": "autopeças Santo André SP",
+      "n_resultados": 4,
+      "modelo": "gpt-6-luna",
+      "custo": "0.02245",
+      "erro": ""
+    },
+    {
+      "id": 129,
+      "provedor": "openai_web_search",
+      "finalidade": "DESCOBERTA",
+      "status": "OK",
+      "consulta": "peças para caminhões linha pesada Santo André SP",
+      "n_resultados": 5,
+      "modelo": "gpt-6-luna",
+      "custo": "0.02258",
+      "erro": ""
+    },
+    {
+      "id": 130,
+      "provedor": "openai_web_search",
+      "finalidade": "COMPLEMENTAR",
+      "status": "OK",
+      "consulta": "\"Nsa Comércio de Peças Novas e Usadas\" \"Santo André\" CNPJ",
+      "n_resultados": 2,
+      "modelo": "gpt-6-luna",
+      "custo": "0.02210",
+      "erro": ""
+    },
+    {
+      "id": 131,
+      "provedor": "openai_web_search",
+      "finalidade": "COMPLEMENTAR",
+      "status": "OK",
+      "consulta": "\"Companhia do Caminhão\" \"Santo André\" CNPJ",
+      "n_resultados": 4,
+      "modelo": "gpt-6-luna",
+      "custo": "0.01181",
+      "erro": ""
+    }
+  ],
+  "logs_relevantes": [
+    {
+      "fonte": "preparacao",
+      "msg": "Franquia SerpApi incluída esgotada (plano Free Plan): a busca segue automaticamente pela busca web da OpenAI, dentro do teto financeiro — até 2 consulta(s) de empresas novas por execução e 1 busca por empresa para identi"
+    },
+    {
+      "fonte": "preparacao",
+      "msg": "Google registrado hoje neste sistema: 0 requisição(ões). Não há teto diário interno. O limite é a franquia incluída da conta SerpApi."
+    },
+    {
+      "fonte": "preparacao",
+      "msg": "Google/SerpApi: US$ 0 por busca. Preço zero ainda consome uma requisição da franquia; não é chamada ilimitada e não é o orçamento de IA."
+    },
+    {
+      "fonte": "preparacao",
+      "msg": "Orçamento de IA desta pesquisa: teto US$ 0.20, já registrado US$ 0.0000, disponível US$ 0.2000; saldo global restante US$ 0.8583"
+    },
+    {
+      "fonte": "motor",
+      "msg": "Motor congelado nesta execução: classico (env do processo não substitui essa escolha)"
+    },
+    {
+      "fonte": "google_serpapi",
+      "msg": "Busca web: Google (via SerpApi – terceiro, não é API oficial do Google)"
+    },
+    {
+      "fonte": "selecao",
+      "msg": "Descoberta pelo motor clássico; o agente não roda nesta execução"
+    },
+    {
+      "fonte": "descoberta_google",
+      "msg": "Retomada da execução 11: consultas já gravadas serão reaproveitadas, sem repetir. O saldo é a franquia incluída, não um teto de 20."
+    },
+    {
+      "fonte": "descoberta_google",
+      "msg": "Google parado (franquia SerpApi incluída esgotada (plano Free Plan, buscas do plano restantes 0)). A descoberta de empresas novas segue automaticamente pela busca web da OpenAI (até 2 consulta(s) nesta execução, dentro d"
+    },
+    {
+      "fonte": "descoberta_google",
+      "msg": "Google reservado à identificação (0 busca(s) incluída(s) ficam para a identificação; 3 lacuna(s) ou vaga(s) da meta). A descoberta de empresas novas segue automaticamente pela busca web da OpenAI (até 2 consulta(s) nesta"
+    },
+    {
+      "fonte": "google_serpapi",
+      "msg": "Busca web: Google (via SerpApi – terceiro, não é API oficial do Google)"
+    },
+    {
+      "fonte": "ia",
+      "msg": "IA configurada (openai, modelo gpt-6-luna)"
+    },
+    {
+      "fonte": "investigacao",
+      "msg": "CREMAQ: salva; identificação dirigida no próximo lote (a descoberta segue em paralelo; a empresa entra na fila de identificação)"
+    },
+    {
+      "fonte": "google_serpapi",
+      "msg": "Busca web: Google (via SerpApi – terceiro, não é API oficial do Google)"
+    },
+    {
+      "fonte": "ia",
+      "msg": "IA configurada (openai, modelo gpt-6-luna)"
+    },
+    {
+      "fonte": "investigacao",
+      "msg": "FOCO TRUCKS: salva; identificação dirigida no próximo lote (a descoberta segue em paralelo; a empresa entra na fila de identificação)"
+    },
+    {
+      "fonte": "descoberta_google",
+      "msg": "[Revenda e manutenção automotiva] OpenAI (busca web) “autopeças Santo André SP”: 3 resultado(s), 3 empresa(s); novas 2, reencontradas 0, conhecidas 1, repetidas 0, fora 0"
+    },
+    {
+      "fonte": "google_serpapi",
+      "msg": "Busca web: Google (via SerpApi – terceiro, não é API oficial do Google)"
+    },
+    {
+      "fonte": "ia",
+      "msg": "IA configurada (openai, modelo gpt-6-luna)"
+    },
+    {
+      "fonte": "investigacao",
+      "msg": "ANCHIETA PECAS DISTRIBUIDORA DE PECAS PARA CAMINHOES E ONIBUS LTDA: salva; identificação dirigida no próximo lote (a descoberta segue em paralelo; a empresa entra na fila de identificação)"
+    },
+    {
+      "fonte": "google_serpapi",
+      "msg": "Busca web: Google (via SerpApi – terceiro, não é API oficial do Google)"
+    },
+    {
+      "fonte": "ia",
+      "msg": "IA configurada (openai, modelo gpt-6-luna)"
+    },
+    {
+      "fonte": "investigacao",
+      "msg": "Universo do Caminhão: salva; identificação dirigida no próximo lote (a descoberta segue em paralelo; a empresa entra na fila de identificação)"
+    },
+    {
+      "fonte": "descoberta_google",
+      "msg": "[Revenda e manutenção automotiva] OpenAI (busca web) “peças para caminhões linha pesada Santo André SP”: 4 resultado(s), 4 empresa(s); novas 3, reencontradas 0, conhecidas 0, repetidas 0, fora 0"
+    },
+    {
+      "fonte": "descoberta_google",
+      "msg": "Descoberta Google: 2 consulta(s); {'unicas': 7, 'conhecidas': 1, 'repetidas': 0, 'novas': 5, 'reencontradas': 0, 'com_contato': 5, 'fora': 0}"
+    }
+  ],
+  "checagens": {
+    "openai_web_search_usado": true,
+    "google_serpapi_chamadas_registradas": 0,
+    "log_cita_fallback_openai": true,
+    "rotulo_nao_mistura_openai_como_google": true,
+    "serpapi_validacao_especifica": "pendente_ate_haver_saldo"
+  }
+}
