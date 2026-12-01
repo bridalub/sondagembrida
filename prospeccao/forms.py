@@ -23,6 +23,16 @@ class PesquisaForm(forms.ModelForm):
         label="Situação cadastral na Receita", required=False, choices=SITUACOES_RECEITA,
         widget=ListaBusca(placeholder="Buscar situação", vazio="Só Ativa (padrão)"),
         help_text="Quais situações trazer da base Receita. Sem marcação, usa somente Ativa.")
+    motor_pesquisa = forms.ChoiceField(
+        label="Motor de pesquisa", required=False,
+        choices=[
+            ("classico", "Clássico (padrão)"),
+            ("agente", "Agente LangGraph (uso controlado)"),
+        ],
+        widget=forms.RadioSelect,
+        help_text=("O clássico permanece o padrão do sistema. O agente só vale para esta pesquisa: "
+                   "ao clicar em Buscar novos leads, a execução congela o motor escolhido aqui — "
+                   "sem alterar o .env nem exigir intervenção externa."))
 
     class Meta:
         model = Pesquisa
@@ -108,6 +118,9 @@ class PesquisaForm(forms.ModelForm):
         atual = (self.instance.situacoes_receita if self.instance and self.instance.pk else "ATIVA") or "ATIVA"
         self.fields["situacoes_sel"].initial = [s.strip().upper() for s in atual.split(",") if s.strip()]
         self.fields["uf"].widget.attrs["autocapitalize"] = "characters"
+        cur = (self.instance.cursor if self.instance and getattr(self.instance, "cursor", None) else {}) or {}
+        motor_atual = (cur.get("motor") or "classico").strip().lower()
+        self.fields["motor_pesquisa"].initial = motor_atual if motor_atual in ("classico", "agente") else "classico"
         # padrão da tela: lista com busca, Todos e Limpar (o texto gravado continua um valor por linha)
         self.fields["cidades"].widget = ListaBusca(
             choices=municipios_atuacao(), texto=True, permitir_novo=True, placeholder="Buscar município",
@@ -194,7 +207,22 @@ class PesquisaForm(forms.ModelForm):
         if d.get("idade_min_anos") is not None and d.get("idade_max_anos") is not None \
                 and d["idade_min_anos"] > d["idade_max_anos"]:
             self.add_error("idade_max_anos", "O máximo deve ser maior ou igual ao mínimo.")
+        motor = (d.get("motor_pesquisa") or "classico").strip().lower()
+        if motor not in ("classico", "agente"):
+            self.add_error("motor_pesquisa", "Escolha clássico ou agente.")
+            motor = "classico"
+        d["motor_pesquisa"] = motor
         return d
+
+    def save(self, commit=True):
+        p = super().save(commit=False)
+        cur = dict(p.cursor or {})
+        cur["motor"] = self.cleaned_data.get("motor_pesquisa") or "classico"
+        p.cursor = cur
+        if commit:
+            p.save()
+            self.save_m2m()
+        return p
 
 
 class FonteForm(forms.ModelForm):

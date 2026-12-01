@@ -12,6 +12,7 @@
       <span class="chip" title="{{ cidades_lista|join:', ' }}">{{ cidades_lista|length }} município{{ cidades_lista|length|pluralize }} · {{ p.uf }}</span>
       <span class="chip">{{ p.frentes.count }} perfi{{ p.frentes.count|pluralize:"l,s" }} de cliente</span>
       <span class="chip">Meta: {{ meta }} lead{{ meta|pluralize }}</span>
+      {% if p.cursor.motor == "agente" %}<span class="chip" title="Motor gravado nesta pesquisa; o padrão do sistema continua clássico">Motor: agente (controlado)</span>{% else %}<span class="chip">Motor: clássico</span>{% endif %}
     </div>
   </div>
   <div class="pq-acoes">

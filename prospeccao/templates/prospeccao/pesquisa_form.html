@@ -68,6 +68,7 @@
           {% if form.erro_avancado or form.fontes.errors %}<span class="tag erro">com erro</span>{% endif %}</summary>
         <div class="corpo pq-campos-2">
           {% include "prospeccao/_campo.html" with f=form.modo largo=True %}
+          {% include "prospeccao/_campo.html" with f=form.motor_pesquisa largo=True %}
           {% include "prospeccao/_campo.html" with f=form.fontes %}
           {% include "prospeccao/_campo.html" with f=form.termos_busca %}
           {% include "prospeccao/_campo.html" with f=form.limite_resultados %}

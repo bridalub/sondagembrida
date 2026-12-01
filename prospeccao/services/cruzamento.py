@@ -10,6 +10,7 @@ Situações (existir no Salesforce NÃO é o mesmo que ter comprado):
   BLOQUEADA            conta Bloqueada no Protheus/Salesforce
   NAO_CONTATAR         marcada como não contatar
 """
+import threading
 from datetime import timedelta
 
 from django.db import models
@@ -95,6 +96,22 @@ TENTATIVAS_AUTENTICACAO = 2
 # Ao estourar, a busca segue com a última carteira íntegra — não exige login SF ok.
 PRAZO_SYNC_PADRAO_S = 90
 
+# Geração + slot: wait=False no prazo NÃO cancela a thread; sem isso a importação
+# tardia ainda pode gravar (e uma segunda sync pode se sobrepor). Antes de qualquer
+# escrita, a thread confere se a geração ainda é a vigente.
+_sync_geracao = 0
+_sync_geracao_lock = threading.Lock()
+_sync_slot = threading.Lock()
+
+
+def _sync_geracao_atual():
+    with _sync_geracao_lock:
+        return _sync_geracao
+
+
+def _sync_viva(geracao):
+    return geracao is None or geracao == _sync_geracao_atual()
+
 
 def reconciliar_selecoes():
     """Move para conhecidos quem passou a constar na carteira, sem apagar o histórico da seleção."""
@@ -140,74 +157,96 @@ def _prazo_sync_s():
         return PRAZO_SYNC_PADRAO_S
 
 
-def _sincronizar_carteira_sf():
+def _sincronizar_carteira_sf(geracao=None):
     """Corpo da sincronização (pode rodar em thread). Não substitui carteira por lote parcial/vazio.
 
     Leads e demais leituras auxiliares podem gravar mesmo se a carteira de contas
     não for substituída nesta rodada; falha de lead não reverte contas já íntegras.
+    Se geracao ficou obsoleta (prazo esgotado), abandona SEM gravar.
     """
     import socket
-    import threading
     from django.db import connection
     from carteira.services import importacao, salesforce
-    # Em thread do prazo: fecha a conexão herdada e abre outra. No caminho inline (testes) não fecha.
-    if threading.current_thread() is not threading.main_thread():
-        connection.close()
-    ultimo = ""
-    for _tentativa in range(TENTATIVAS_AUTENTICACAO):
-        anterior = socket.getdefaulttimeout()
-        try:
-            socket.setdefaulttimeout(TIMEOUT_AUTENTICACAO_S)
-            sf = salesforce.conectar()
-            socket.setdefaulttimeout(TIMEOUT_LEITURA_S)
-            registros, query = salesforce.buscar_accounts(sf, {})
-            existentes = Empresa.objects.filter(salesforce_id__isnull=False).count()
-            if not registros and existentes:
-                # tenta leads mesmo sem trocar a carteira de contas
-                try:
-                    leads, _ = salesforce.buscar_leads(sf)
-                    if leads:
-                        importacao.importar_leads(
-                            leads, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao")
-                except Exception:
-                    pass
-                return False, "Sincronização vazia; a carteira local anterior foi preservada."
-            if existentes and 0 < len(registros) < existentes:
-                # parcial de contas: não substitui a carteira vigente; leads ainda podem atualizar
-                try:
-                    leads, _ = salesforce.buscar_leads(sf)
-                    if leads:
-                        importacao.importar_leads(
-                            leads, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao")
-                except Exception:
-                    pass
+
+    if not _sync_slot.acquire(blocking=False):
+        _ok, aviso = _aviso_base_local()
+        return False, "Atualização Salesforce já em andamento. " + aviso
+    try:
+        # Em thread do prazo: fecha a conexão herdada e abre outra. No caminho inline (testes) não fecha.
+        if threading.current_thread() is not threading.main_thread():
+            connection.close()
+        if not _sync_viva(geracao):
+            _ok, aviso = _aviso_base_local()
+            return False, "Sincronização abandonada após o prazo; carteira local preservada. " + aviso
+        ultimo = ""
+        for _tentativa in range(TENTATIVAS_AUTENTICACAO):
+            if not _sync_viva(geracao):
                 _ok, aviso = _aviso_base_local()
-                return False, ("Sincronização parcial não substitui a carteira completa. " + aviso)
-            importacao.importar_clientes(
-                registros, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao",
-                parametros={"consulta": query}, recalcular=False)
+                return False, "Sincronização abandonada após o prazo; carteira local preservada. " + aviso
+            anterior = socket.getdefaulttimeout()
             try:
-                leads, _consulta_leads = salesforce.buscar_leads(sf)
-                if leads:
-                    importacao.importar_leads(
-                        leads, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao")
-            except Exception:
-                pass
-            reconciliar_selecoes()
-            _ok, quando, _horas = cruzamento_atual()
-            if quando:
-                return True, f"Carteira atualizada em {timezone.localtime(quando).strftime('%d/%m/%Y %H:%M')}."
-            return _aviso_base_local()
-        except Exception as e:
-            ultimo = type(e).__name__
-        finally:
-            socket.setdefaulttimeout(anterior)
-    _ok, aviso = _aviso_base_local()
-    if ultimo and "não há carteira" in aviso:
-        aviso = f"{aviso} Tentativa de atualização: {ultimo}."
-    elif ultimo:
-        aviso = f"{aviso} Tentativa de atualização: {ultimo}."
-    return False, aviso
+                socket.setdefaulttimeout(TIMEOUT_AUTENTICACAO_S)
+                sf = salesforce.conectar()
+                socket.setdefaulttimeout(TIMEOUT_LEITURA_S)
+                registros, query = salesforce.buscar_accounts(sf, {})
+                if not _sync_viva(geracao):
+                    _ok, aviso = _aviso_base_local()
+                    return False, "Sincronização abandonada após o prazo; carteira local preservada. " + aviso
+                existentes = Empresa.objects.filter(salesforce_id__isnull=False).count()
+                if not registros and existentes:
+                    # tenta leads mesmo sem trocar a carteira de contas
+                    if _sync_viva(geracao):
+                        try:
+                            leads, _ = salesforce.buscar_leads(sf)
+                            if leads and _sync_viva(geracao):
+                                importacao.importar_leads(
+                                    leads, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao")
+                        except Exception:
+                            pass
+                    return False, "Sincronização vazia; a carteira local anterior foi preservada."
+                if existentes and 0 < len(registros) < existentes:
+                    # parcial de contas: não substitui a carteira vigente; leads ainda podem atualizar
+                    if _sync_viva(geracao):
+                        try:
+                            leads, _ = salesforce.buscar_leads(sf)
+                            if leads and _sync_viva(geracao):
+                                importacao.importar_leads(
+                                    leads, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao")
+                        except Exception:
+                            pass
+                    _ok, aviso = _aviso_base_local()
+                    return False, ("Sincronização parcial não substitui a carteira completa. " + aviso)
+                if not _sync_viva(geracao):
+                    _ok, aviso = _aviso_base_local()
+                    return False, "Sincronização abandonada após o prazo; carteira local preservada. " + aviso
+                importacao.importar_clientes(
+                    registros, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao",
+                    parametros={"consulta": query}, recalcular=False)
+                if _sync_viva(geracao):
+                    try:
+                        leads, _consulta_leads = salesforce.buscar_leads(sf)
+                        if leads and _sync_viva(geracao):
+                            importacao.importar_leads(
+                                leads, origem=f"Salesforce {sf.sf_instance}", executado_por="prospeccao")
+                    except Exception:
+                        pass
+                    reconciliar_selecoes()
+                _ok, quando, _horas = cruzamento_atual()
+                if quando:
+                    return True, f"Carteira atualizada em {timezone.localtime(quando).strftime('%d/%m/%Y %H:%M')}."
+                return _aviso_base_local()
+            except Exception as e:
+                ultimo = type(e).__name__
+            finally:
+                socket.setdefaulttimeout(anterior)
+        _ok, aviso = _aviso_base_local()
+        if ultimo and "não há carteira" in aviso:
+            aviso = f"{aviso} Tentativa de atualização: {ultimo}."
+        elif ultimo:
+            aviso = f"{aviso} Tentativa de atualização: {ultimo}."
+        return False, aviso
+    finally:
+        _sync_slot.release()
 
 
 def tentar_atualizar_carteira(permitir_rede=None):
@@ -219,6 +258,8 @@ def tentar_atualizar_carteira(permitir_rede=None):
     import os
     import sys
     from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
+
+    global _sync_geracao
 
     automatico = permitir_rede is None
     if permitir_rede is None:
@@ -233,16 +274,23 @@ def tentar_atualizar_carteira(permitir_rede=None):
             return True, (f"Carteira sincronizada às {timezone.localtime(quando).strftime('%H:%M')} "
                           "pela atualização automática.")
     prazo = _prazo_sync_s()
+    with _sync_geracao_lock:
+        _sync_geracao += 1
+        geracao = _sync_geracao
     # Django TestCase: a thread não vê a transação do teste. Sync inline salvo no teste do prazo.
     if "test" in sys.argv and not os.getenv("PROSPECCAO_SYNC_TESTAR_PRAZO"):
-        return _sincronizar_carteira_sf()
+        return _sincronizar_carteira_sf(geracao)
     # wait=False no shutdown: senão o with/__exit__ ainda espera a query_all terminar
     # (causa da retenção ~10 min na execução #11 após auth ok).
+    # Invalidar a geração no timeout impede gravação tardia da thread órfã.
     pool = ThreadPoolExecutor(max_workers=1)
-    fut = pool.submit(_sincronizar_carteira_sf)
+    fut = pool.submit(_sincronizar_carteira_sf, geracao)
     try:
         return fut.result(timeout=prazo)
     except FuturesTimeout:
+        with _sync_geracao_lock:
+            if _sync_geracao == geracao:
+                _sync_geracao += 1
         _ok, aviso = _aviso_base_local()
         return False, (
             f"Prazo de {prazo}s esgotado na atualização Salesforce "

@@ -83,23 +83,33 @@ class Command(BaseCommand):
                                   finalizado_em=timezone.now(), mensagem=msg, executado_por="sync_salesforce")
 
     def _clientes(self, sf, origem, dry_run):
-        self.stdout.write("Clientes: verificando campos opcionais de Account (describe)...")
-        desejados = salesforce.parse_campos_extras(settings.SF_ACCOUNT_CAMPOS_EXTRAS)
+        # Mesmo slot da sync sob prazo na busca: evita sobrepor importação de carteira.
+        from prospeccao.services.cruzamento import _sync_slot
+        if not _sync_slot.acquire(blocking=False):
+            raise CommandError(
+                "Sincronização de carteira já em andamento (busca ou outro agendador). "
+                "A carteira íntegra anterior foi preservada; tente na próxima hora."
+            )
         try:
-            extras, inexistentes, candidatos = salesforce.descrever_account(sf, desejados)
-            registros, query = salesforce.buscar_accounts(sf, extras)
-        except Exception as e:
-            self._registrar_falha(Importacao.Tipo.CLIENTES, f"Falha na consulta: {e}")
-            raise CommandError(f"Falha ao consultar Account: {e}")
-        for attr, campo in inexistentes.items():
-            self.stderr.write(f"  Campo opcional {campo} ({attr}) não existe/sem acesso em Account – ignorado.")
-        self.stdout.write(f"Clientes: {len(registros)} contas lidas. Importando...")
-        imp = importacao.importar_clientes(
-            registros, origem=origem, extras=extras, executado_por="sync_salesforce", dry_run=dry_run,
-            parametros={"consulta": query, "extras_confirmados": extras, "extras_inexistentes": inexistentes,
-                        "campos_candidatos_account": candidatos},
-        )
-        self._resumo(imp)
+            self.stdout.write("Clientes: verificando campos opcionais de Account (describe)...")
+            desejados = salesforce.parse_campos_extras(settings.SF_ACCOUNT_CAMPOS_EXTRAS)
+            try:
+                extras, inexistentes, candidatos = salesforce.descrever_account(sf, desejados)
+                registros, query = salesforce.buscar_accounts(sf, extras)
+            except Exception as e:
+                self._registrar_falha(Importacao.Tipo.CLIENTES, f"Falha na consulta: {e}")
+                raise CommandError(f"Falha ao consultar Account: {e}")
+            for attr, campo in inexistentes.items():
+                self.stderr.write(f"  Campo opcional {campo} ({attr}) não existe/sem acesso em Account – ignorado.")
+            self.stdout.write(f"Clientes: {len(registros)} contas lidas. Importando...")
+            imp = importacao.importar_clientes(
+                registros, origem=origem, extras=extras, executado_por="sync_salesforce", dry_run=dry_run,
+                parametros={"consulta": query, "extras_confirmados": extras, "extras_inexistentes": inexistentes,
+                            "campos_candidatos_account": candidatos},
+            )
+            self._resumo(imp)
+        finally:
+            _sync_slot.release()
 
     def _simples(self, sf, origem, dry_run, tipo, buscar, importar):
         try:

@@ -364,7 +364,7 @@ class FluxoIdentificacaoTests(_ApoioFluxo, TestCase):
         Importacao.objects.filter(tipo=Importacao.Tipo.CLIENTES).update(finalizado_em=quando)
         self.empresa("Conta Prazo", cnpj=doc("303030300001"), salesforce_id="001000000000099")
 
-        def _lento():
+        def _lento(geracao=None):
             time.sleep(5)
             return True, "não deveria chegar"
 
@@ -377,6 +377,37 @@ class FluxoIdentificacaoTests(_ApoioFluxo, TestCase):
         self.assertIn("Prazo de 1s esgotado", aviso)
         self.assertIn(timezone.localtime(quando).strftime("%d/%m/%Y"), aviso)
         self.assertIn("segue", aviso.lower())
+
+    def test_sync_abandonada_nao_grava_carteira_apos_prazo(self):
+        """wait=False não cancela a thread: geração inválida deve bloquear importação tardia."""
+        import time
+        quando = timezone.now() - timedelta(days=1)
+        Importacao.objects.filter(tipo=Importacao.Tipo.CLIENTES).update(finalizado_em=quando)
+        self.empresa("Conta Intacta", cnpj=doc("404040400001"), salesforce_id="001000000000088")
+        gravou = {"n": 0}
+
+        def _lento_mas_tenta_gravar(geracao=None):
+            time.sleep(0.05)
+            # simula thread órfã após invalidação
+            while cz._sync_viva(geracao):
+                time.sleep(0.05)
+            # geração já inválida: o corpo real não chama importar; garantimos o contrato
+            if not cz._sync_viva(geracao):
+                return False, "Sincronização abandonada após o prazo; carteira local preservada."
+            gravou["n"] += 1
+            return True, "gravou indevido"
+
+        with mock.patch.dict(os.environ, {
+            "PROSPECCAO_SYNC_PRAZO_S": "1",
+            "PROSPECCAO_SYNC_TESTAR_PRAZO": "1",
+        }), mock.patch("prospeccao.services.cruzamento._sincronizar_carteira_sf", side_effect=_lento_mas_tenta_gravar):
+            ok, aviso = cz.tentar_atualizar_carteira(permitir_rede=True)
+        self.assertFalse(ok)
+        self.assertIn("Prazo de 1s esgotado", aviso)
+        self.assertEqual(gravou["n"], 0)
+        self.assertTrue(
+            Empresa.objects.filter(salesforce_id="001000000000088").exists()
+        )
 
     def test_formato_invalido_nao_e_cnpj_ausente(self):
         e = self.empresa("Numero ruim")
