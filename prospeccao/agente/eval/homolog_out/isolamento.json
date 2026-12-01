@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "name": "prospeccao_test",
+  "port": "55435",
+  "host": "127.0.0.1",
+  "databases": [
+    "postgres",
+    "prospeccao_test",
+    "template1",
+    "template0",
+    "test_prospeccao_test"
+  ]
+}

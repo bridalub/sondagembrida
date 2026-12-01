@@ -1,0 +1,92 @@
+{
+  "interrupted": true,
+  "passos_apos_interrupcao": 1,
+  "passos_apos_retomada": 4,
+  "retomada_flag": true,
+  "grafo_reconstituido": {
+    "passos": [
+      {
+        "url": "",
+        "acao": "RECUPERAR_EVIDENCIAS",
+        "cnpj": "",
+        "passo": 1,
+        "motivo": "reprocessar fontes salvas antes de busca nova",
+        "consulta": "",
+        "faltando": [
+          "telefone direto",
+          "e-mail direto",
+          "CNPJ"
+        ],
+        "resultado": "1 fonte(s) salva(s); 4 proposta(s)"
+      },
+      {
+        "url": "",
+        "acao": "RECUPERAR_EVIDENCIAS",
+        "cnpj": "",
+        "passo": 2,
+        "motivo": "reprocessar fontes salvas antes de busca nova",
+        "consulta": "",
+        "faltando": [
+          "telefone direto",
+          "e-mail direto",
+          "CNPJ"
+        ],
+        "resultado": "1 fonte(s) salva(s); 4 proposta(s)"
+      },
+      {
+        "url": "",
+        "acao": "BUSCAR_GOOGLE",
+        "cnpj": "",
+        "passo": 3,
+        "motivo": "busca dirigida de identidade pelo programa",
+        "consulta": "\"Metalúrgica Alfa Beta Ltda #8-1\"  CNPJ",
+        "faltando": [
+          "telefone direto",
+          "e-mail direto",
+          "CNPJ"
+        ],
+        "resultado": "busca indisponível"
+      },
+      {
+        "url": "",
+        "acao": "PENDENCIA",
+        "cnpj": "",
+        "passo": 4,
+        "motivo": "CNPJ não identificado com os recursos disponíveis",
+        "consulta": "",
+        "faltando": [
+          "telefone direto",
+          "e-mail direto",
+          "CNPJ"
+        ],
+        "resultado": "CNPJ não identificado com os recursos disponíveis"
+      }
+    ],
+    "buscas_feitas": 2,
+    "consultas_feitas": [
+      "Metalúrgica Alfa Beta Ltda CNPJ Mauá",
+      "\"Metalúrgica Alfa Beta Ltda #8-1\"  CNPJ"
+    ],
+    "proxima_acao": "PENDENCIA",
+    "motivo": "",
+    "pendencia": "CNPJ não identificado com os recursos disponíveis",
+    "concluida": true,
+    "lacunas": [
+      "telefone direto",
+      "e-mail direto",
+      "CNPJ"
+    ],
+    "versao_prompt": "agente-prompt-v1",
+    "motor": "agente-sondagem-v1"
+  },
+  "checkpoint_ids": [
+    8
+  ],
+  "usos_ia": 0,
+  "banco": {
+    "name": "prospeccao_test",
+    "port": "55435",
+    "host": "127.0.0.1"
+  },
+  "explicacao_adaptador": "CheckpointAgente persiste passos/consultas/lacunas/proxima_acao; estado_grafo_de_checkpoint reconstrói EstadoGrafo; investigar() pré-carrega passos e buscas_feitas antes de app.invoke — não usa PostgresSaver."
+}

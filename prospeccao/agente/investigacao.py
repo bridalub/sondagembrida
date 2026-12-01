@@ -13,8 +13,9 @@ from prospeccao.agente.config import VERSAO_AGENTE, VERSAO_PROMPT
 from prospeccao.agente import contexto as ctx_eng
 from prospeccao.agente.ferramentas import KitFerramentas
 from prospeccao.agente.harness import GuardaLoop, carregar_checkpoint, liberar_investigacao, bloquear_investigacao, \
-    marcar_etapa, salvar_checkpoint, thread_id
+    estado_grafo_de_checkpoint, marcar_etapa, salvar_checkpoint, thread_id
 from prospeccao.services import descoberta_google as dg
+import os
 
 
 class EstadoGrafo(TypedDict, total=False):
@@ -59,8 +60,20 @@ def _lacunas(empresa) -> list[str]:
     return faltando
 
 
-def _decidir_heuristica(empresa, faltando, urls, feitas, buscas, max_buscas) -> dict[str, str]:
+def _tem_fontes_salvas(pesquisa, empresa) -> bool:
+    from prospeccao.models import ConsultaWeb
+    return ConsultaWeb.objects.filter(
+        pesquisa=pesquisa, empresa=empresa, status="OK").exists()
+
+
+def _decidir_heuristica(empresa, faltando, urls, feitas, buscas, max_buscas,
+                        *, pesquisa=None, evidencias_recuperadas=False,
+                        sf_comparado=False) -> dict[str, str]:
     """Próxima ação sem IA, quando orçamento/IA indisponível ou regras já bastam."""
+    # Fontes salvas primeiro — reprocessamento, não descoberta Google nova
+    if pesquisa is not None and not evidencias_recuperadas and _tem_fontes_salvas(pesquisa, empresa):
+        return {"acao": "RECUPERAR_EVIDENCIAS", "consulta": "", "url": "", "cnpj": "",
+                "motivo": "reprocessar fontes salvas antes de busca nova"}
     if "CNPJ" in faltando and buscas < max_buscas:
         cidade = (empresa.cidade or "").strip()
         q = f'"{empresa.nome}" {cidade} CNPJ'.strip()
@@ -76,23 +89,29 @@ def _decidir_heuristica(empresa, faltando, urls, feitas, buscas, max_buscas) -> 
     if "situação cadastral" in faltando and empresa.cnpj:
         return {"acao": "CONSULTAR_CNPJ", "consulta": "", "url": "", "cnpj": empresa.cnpj,
                 "motivo": "CNPJ associado sem situação cadastral registrada"}
+    if empresa.cnpj and not sf_comparado:
+        return {"acao": "COMPARAR_CARTEIRA", "consulta": "", "url": "", "cnpj": empresa.cnpj,
+                "motivo": "cruzar identidade associada com Salesforce local"}
     return {"acao": "ENCERRAR", "consulta": "", "url": "", "cnpj": empresa.cnpj or "",
             "motivo": "lacunas de contato/identidade tratadas"}
 
 
 def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, sem_ia=False,
                permitir_consulta_complementar=True, reler_sites=False, execucao=None,
-               carga=None, municipios=None):
+               carga=None, municipios=None, worker_id="", lock_ttl_segundos=600):
     """API compatível com dg.investigar_dirigido."""
     from prospeccao.services import contatos as ct
     from prospeccao.services.identificacao_cnpj import completar_identificacao
 
     execucao = execucao or getattr(ctx, "execucao", None)
     tid = thread_id(pesquisa.pk, empresa.pk)
-    if not bloquear_investigacao(pesquisa.pk, empresa.pk):
+    worker_id = worker_id or os.getenv("PROSPECCAO_WORKER_ID", "") or f"pid:{os.getpid()}"
+    if not bloquear_investigacao(pesquisa.pk, empresa.pk, worker_id=worker_id,
+                                 ttl_segundos=lock_ttl_segundos):
         return {"site": None, "paginas": [], "tentativas": [], "novos_canais": 0, "revisar": [],
                 "leitura": {"lock": "investigação já em andamento"}, "passos": [
-                    {"passo": 0, "acao": "PENDENCIA", "motivo": "bloqueio anti-concorrência"}]}
+                    {"passo": 0, "acao": "PENDENCIA", "motivo": "bloqueio anti-concorrência"}],
+                "motor": VERSAO_AGENTE}
 
     try:
         if execucao is not None:
@@ -101,17 +120,29 @@ def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, se
         ct.qualificar_cadastrais(empresa)
         antes_total = empresa.canais.count()
         nomes_alt = [n for n in empresa.candidatos.values_list("nome", flat=True) if n and n != empresa.nome][:5]
+        prev = carregar_checkpoint(pesquisa, tid) or {}
+        retomado = estado_grafo_de_checkpoint(prev)
         resultado = {
             "site": None, "paginas": [], "tentativas": [], "novos_canais": 0, "revisar": [],
             "leitura": {}, "aplica_a": "", "nomes_alt": nomes_alt, "busca_paga": "não chamada",
-            "passos": [], "motor": VERSAO_AGENTE,
+            "passos": list(retomado.get("passos") or []), "motor": VERSAO_AGENTE,
+            "retomada": bool(retomado.get("passos") or retomado.get("consultas_feitas")),
+            "evidencias_recuperadas": bool(prev.get("evidencias_recuperadas")),
+            "sf_comparado": bool(prev.get("sf_comparado")),
         }
         kit = KitFerramentas(
             pesquisa=pesquisa, execucao=execucao, ctx=ctx, busca=busca, site=leitor, orc=orc,
             empresa=empresa, carga=carga, municipios=municipios)
         urls = dg._urls_conhecidas(empresa)
         feitas = list(ConsultaWeb_feitas(empresa))
-        buscas = len(feitas)
+        for q in retomado.get("consultas_feitas") or []:
+            if q not in feitas:
+                feitas.append(q)
+        buscas = max(len(feitas), int(retomado.get("buscas_feitas") or 0))
+        if resultado["retomada"] and ctx is not None:
+            ctx.log(f"{empresa.nome[:40]}: retomada do CheckpointAgente "
+                    f"({len(resultado['passos'])} passo(s), {len(feitas)} consulta(s))",
+                    fonte="agente_investigacao")
 
         # 1) caminho gratuito: sites + identificação programática (não espera a IA)
         if leitor is not None and urls:
@@ -197,6 +228,11 @@ def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, se
             if state.get("concluida") and empresa.cnpj and empresa.situacao_cadastral:
                 return {**state, "proxima_acao": "ENCERRAR",
                         "motivo": "CNPJ e situação cadastral registrados"}
+            # Fontes salvas primeiro (reprocessamento) — evita gastar IA/SerpApi cedo demais
+            if not resultado.get("evidencias_recuperadas") and _tem_fontes_salvas(pesquisa, empresa):
+                return {**state, "proxima_acao": "RECUPERAR_EVIDENCIAS", "motivo":
+                        "reprocessar fontes salvas antes de síntese/busca nova",
+                        "consulta": "", "url": "", "cnpj": ""}
             # tenta síntese IA (reusa prompts/esquemas do motor clássico) com contexto compacto
             dec = None
             if orc is not None and not getattr(orc, "busca_bloqueada", ""):
@@ -229,7 +265,9 @@ def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, se
             if not dec:
                 dec = _decidir_heuristica(
                     empresa, falt, [u for u in dg._urls_conhecidas(empresa) if dg._abrivel(u)],
-                    feitas, buscas, max_buscas)
+                    feitas, buscas, max_buscas, pesquisa=pesquisa,
+                    evidencias_recuperadas=bool(resultado.get("evidencias_recuperadas")),
+                    sf_comparado=bool(resultado.get("sf_comparado")))
             acao = dec["acao"] if dec["acao"] in ACOES_VALIDAS else "PENDENCIA"
             # telefone/e-mail NÃO encerram CNPJ
             if acao == "ENCERRAR" and not (empresa.cnpj or "").strip():
@@ -305,12 +343,27 @@ def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, se
                 doms = [dominio_de_url(u) for u in dg._urls_conhecidas(empresa)[:3]]
                 r = kit.procurar_salesforce_local(nome=empresa.nome, telefones=tels, emails=emails,
                                                   dominios=doms, cnpj=empresa.cnpj or "")
+                resultado["sf_comparado"] = True
                 efeito = str(r.dados)[:300]
                 progressou = bool(r.dados.get("correspondencias") or r.dados.get("situacao"))
             elif acao == "RECUPERAR_EVIDENCIAS":
+                from prospeccao.agente.evidencias import extrair_deterministico
                 r = kit.recuperar_fontes_salvas(empresa=empresa, limite=6)
-                efeito = f"{r.dados.get('n', 0)} fonte(s) salva(s)"
-                progressou = r.dados.get("n", 0) > 0
+                n = int(r.dados.get("n", 0) or 0)
+                propostas = []
+                for row in r.dados.get("consultas") or []:
+                    texto = " ".join(
+                        f"{it.get('titulo') or ''} {it.get('trecho') or ''} {it.get('nome_citado') or ''}"
+                        for it in (row.get("resultados") or []) if isinstance(it, dict))
+                    texto += " " + str((row.get("analise") or {}).get("texto") or "")
+                    props = extrair_deterministico(
+                        texto, fonte=f"ConsultaWeb#{row.get('pk')}:fonte_salva")
+                    if props:
+                        pr = kit.propor_atualizacao(propostas=props, empresa=empresa)
+                        propostas.extend(pr.dados.get("gravadas") or [])
+                resultado["evidencias_recuperadas"] = True
+                efeito = f"{n} fonte(s) salva(s); {len(propostas)} proposta(s)"
+                progressou = n > 0 or bool(propostas)
             elif acao == "ENCERRAR":
                 efeito = state.get("motivo") or "encerrada"
             else:
@@ -328,6 +381,16 @@ def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, se
             if ctx is not None:
                 ctx.log(f"{empresa.nome[:40]}: passo {passo['passo']} {acao} → {efeito[:120]}",
                         fonte="agente_investigacao")
+            # Checkpoint intermediário — permite interrupção real e retomada
+            _ckpt(pesquisa, execucao, empresa, resultado, feitas=feitas, extras={
+                "buscas_feitas": buscas, "proxima_acao": acao, "lacunas": state.get("lacunas") or [],
+                "worker_id": worker_id, "concluida": False,
+                "evidencias_recuperadas": bool(resultado.get("evidencias_recuperadas")),
+                "sf_comparado": bool(resultado.get("sf_comparado")),
+            })
+            parar_apos = int(os.getenv("HOMOLOG_PARAR_APOS_PASSO") or "0")
+            if parar_apos and len([p for p in resultado["passos"] if p.get("acao") not in ("",)]) >= parar_apos:
+                raise RuntimeError(f"HOMOLOG_INTERRUPT apos_passo={parar_apos}")
             stop = guarda.registrar(acao, state.get("url") or state.get("consulta") or state.get("cnpj") or "",
                                     progressou)
             out = {**state, "efeito": efeito, "buscas_feitas": buscas}
@@ -366,19 +429,28 @@ def investigar(empresa, sel, pesquisa, busca, leitor, orc, ctx, max_buscas=2, se
             "pesquisa_id": pesquisa.pk,
             "execucao_id": execucao.pk if execucao else 0,
             "buscas_feitas": buscas, "max_buscas": max_buscas,
-            "passos": [], "lacunas": _lacunas(empresa),
+            "passos": list(resultado["passos"]), "lacunas": _lacunas(empresa),
+            "proxima_acao": retomado.get("proxima_acao") or "",
+            "motivo": retomado.get("motivo") or "",
         }
         final = app.invoke(inicial)
         resultado["grafo"] = {
             "acao_final": final.get("proxima_acao"), "pendencia": final.get("pendencia") or "",
             "passos": len(resultado["passos"]),
+            "retomada": resultado.get("retomada"),
         }
         resultado["novos_canais"] = empresa.canais.count() - antes_total
         resultado["busca_paga"] = f"{buscas} busca(s) no motor agente"
-        _ckpt(pesquisa, execucao, empresa, resultado, feitas=feitas)
+        _ckpt(pesquisa, execucao, empresa, resultado, feitas=feitas, extras={
+            "buscas_feitas": buscas, "concluida": True,
+            "proxima_acao": final.get("proxima_acao") or "", "pendencia": final.get("pendencia") or "",
+            "lacunas": final.get("lacunas") or [], "worker_id": worker_id,
+            "evidencias_recuperadas": bool(resultado.get("evidencias_recuperadas")),
+            "sf_comparado": bool(resultado.get("sf_comparado")),
+        })
         return resultado
     finally:
-        liberar_investigacao(pesquisa.pk, empresa.pk)
+        liberar_investigacao(pesquisa.pk, empresa.pk, worker_id=worker_id)
 
 
 def ConsultaWeb_feitas(empresa):
@@ -387,13 +459,20 @@ def ConsultaWeb_feitas(empresa):
         empresa=empresa, finalidade="COMPLEMENTAR", status="OK").values_list("consulta", flat=True)
 
 
-def _ckpt(pesquisa, execucao, empresa, resultado, feitas=None):
+def _ckpt(pesquisa, execucao, empresa, resultado, feitas=None, extras=None):
+    estado = {
+        "passos": resultado.get("passos") or [],
+        "identificacao": resultado.get("identificacao") or {},
+        "consultas_feitas": list(feitas or [])[-20:],
+        "motor": VERSAO_AGENTE,
+        "versao_prompt": VERSAO_PROMPT,
+    }
+    if extras:
+        estado.update(extras)
+    # preserva lock ativo se existir
+    atual = carregar_checkpoint(pesquisa, thread_id(pesquisa.pk, empresa.pk)) or {}
+    if atual.get("_lock"):
+        estado["_lock"] = atual["_lock"]
     salvar_checkpoint(
         pesquisa, thread=thread_id(pesquisa.pk, empresa.pk),
-        estado={
-            "passos": resultado.get("passos") or [],
-            "identificacao": resultado.get("identificacao") or {},
-            "consultas_feitas": list(feitas or [])[-20:],
-            "motor": VERSAO_AGENTE,
-        },
-        execucao=execucao, empresa=empresa, tipo="INVESTIGACAO")
+        estado=estado, execucao=execucao, empresa=empresa, tipo="INVESTIGACAO")

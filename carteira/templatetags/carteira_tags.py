@@ -4,6 +4,7 @@ import re
 from django import template
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 
 register = template.Library()
 
@@ -12,7 +13,8 @@ register = template.Library()
 def nd(valor):
     """Mostra 'desconhecido' para dado ausente, sem inventar valor."""
     if valor is None or valor == "":
-        return format_html('<span class="nd">desconhecido</span>')
+        # Django 6+ exige args em format_html; mark_safe cobre o literal estático.
+        return mark_safe('<span class="nd">desconhecido</span>')
     return valor
 
 

@@ -1,0 +1,1148 @@
+{
+  "pesquisas_ids": [
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "execucoes_ids": [
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "banco": {
+    "name": "prospeccao_test",
+    "port": "55435",
+    "host": "127.0.0.1"
+  },
+  "resultados": [
+    {
+      "caso": "cnpj_site",
+      "empresa_id": 68,
+      "pesquisa_id": 16,
+      "execucao_id": 14,
+      "nota": "CNPJ publicado no site; evidência basta para propor vínculo",
+      "precisa_ia": false,
+      "usou_ia": false,
+      "segundos": 0.522,
+      "passos": [
+        {
+          "passo": 1,
+          "acao": "RECUPERAR_EVIDENCIAS",
+          "consulta": "",
+          "url": "",
+          "cnpj": "",
+          "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+          "resultado": "1 fonte(s) salva(s); 8 proposta(s)",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 2,
+          "acao": "BUSCAR_GOOGLE",
+          "consulta": "\"BJ Diesel Homolog #16-0\"  CNPJ",
+          "url": "",
+          "cnpj": "",
+          "motivo": "busca dirigida de identidade pelo programa",
+          "resultado": "busca indisponível",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 3,
+          "acao": "PENDENCIA",
+          "consulta": "",
+          "url": "",
+          "cnpj": "",
+          "motivo": "CNPJ não identificado com os recursos disponíveis",
+          "resultado": "CNPJ não identificado com os recursos disponíveis",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        }
+      ],
+      "identificacao": {
+        "buscas_novas": 0,
+        "consultas_novas": [],
+        "motivo": "CNPJ 90000000016420 visto na fonte. Base local da Receita não tem este cadastro e a consulta externa não foi autorizada nesta etapa.",
+        "terminal": true,
+        "acao": "cadastral_pendente",
+        "revisao": {
+          "invalidos": 0,
+          "preservados": 1
+        }
+      },
+      "grafo": {
+        "acao_final": "PENDENCIA",
+        "pendencia": "CNPJ não identificado com os recursos disponíveis",
+        "passos": 3,
+        "retomada": false
+      },
+      "ciclo": {
+        "contexto": true,
+        "decisao": true,
+        "ferramenta": true,
+        "persistencia": true,
+        "ficha": {
+          "cnpj": "",
+          "canais": 1,
+          "propostas": 3,
+          "pendencias": 1
+        },
+        "usou_ia": false,
+        "reprocessamento_fontes_salvas": true
+      },
+      "checkpoint_grafo": {
+        "passos": [
+          {
+            "url": "",
+            "acao": "RECUPERAR_EVIDENCIAS",
+            "cnpj": "",
+            "passo": 1,
+            "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "1 fonte(s) salva(s); 8 proposta(s)"
+          },
+          {
+            "url": "",
+            "acao": "BUSCAR_GOOGLE",
+            "cnpj": "",
+            "passo": 2,
+            "motivo": "busca dirigida de identidade pelo programa",
+            "consulta": "\"BJ Diesel Homolog #16-0\"  CNPJ",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "busca indisponível"
+          },
+          {
+            "url": "",
+            "acao": "PENDENCIA",
+            "cnpj": "",
+            "passo": 3,
+            "motivo": "CNPJ não identificado com os recursos disponíveis",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "CNPJ não identificado com os recursos disponíveis"
+          }
+        ],
+        "buscas_feitas": 2,
+        "consultas_feitas": [
+          "BJ Diesel Homolog CNPJ Mauá",
+          "\"BJ Diesel Homolog #16-0\"  CNPJ"
+        ],
+        "proxima_acao": "PENDENCIA",
+        "motivo": "",
+        "pendencia": "CNPJ não identificado com os recursos disponíveis",
+        "concluida": true,
+        "lacunas": [
+          "telefone direto",
+          "e-mail direto",
+          "CNPJ"
+        ],
+        "versao_prompt": "agente-prompt-v1",
+        "motor": "agente-sondagem-v1"
+      },
+      "usos_ia": [],
+      "custo_usd": 0.0,
+      "motor": "agente-sondagem-v1"
+    },
+    {
+      "caso": "fantasia_diff",
+      "empresa_id": 74,
+      "pesquisa_id": 17,
+      "execucao_id": 15,
+      "nota": "fantasia ≠ razão; IA deve recuperar fontes e propor com cuidado",
+      "precisa_ia": true,
+      "usou_ia": true,
+      "segundos": 20.096,
+      "passos": [
+        {
+          "passo": 1,
+          "acao": "RECUPERAR_EVIDENCIAS",
+          "consulta": "",
+          "url": "",
+          "cnpj": "",
+          "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+          "resultado": "1 fonte(s) salva(s); 4 proposta(s)",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 2,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000017400",
+          "motivo": "O CNPJ de 14 dígitos aparece em E1 e pode ser consultado para verificar o vínculo e a situação cadastral.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 3,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000017400",
+          "motivo": "Consultar o CNPJ citado na evidência E1.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 4,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000017400",
+          "motivo": "Consultar o CNPJ que aparece na evidência E1; a evidência informa que a base local não tem o cadastro e que a consulta externa não foi autorizada naquela etapa.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 5,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000017400",
+          "motivo": "Consultar o CNPJ encontrado em E1 para verificar os dados cadastrais.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 6,
+          "acao": "PENDENCIA",
+          "motivo": "limite de passos da investigação"
+        }
+      ],
+      "identificacao": {
+        "buscas_novas": 0,
+        "consultas_novas": [],
+        "motivo": "CNPJ 90000000017400 visto na fonte. Base local da Receita não tem este cadastro e a consulta externa não foi autorizada nesta etapa.",
+        "terminal": true,
+        "acao": "cadastral_pendente",
+        "revisao": {
+          "invalidos": 0,
+          "preservados": 0
+        }
+      },
+      "grafo": {
+        "acao_final": "CONSULTAR_CNPJ",
+        "pendencia": "limite de passos da investigação",
+        "passos": 6,
+        "retomada": false
+      },
+      "ciclo": {
+        "contexto": true,
+        "decisao": true,
+        "ferramenta": true,
+        "persistencia": true,
+        "ficha": {
+          "cnpj": "",
+          "canais": 0,
+          "propostas": 2,
+          "pendencias": 1
+        },
+        "usou_ia": true,
+        "reprocessamento_fontes_salvas": true
+      },
+      "checkpoint_grafo": {
+        "passos": [
+          {
+            "url": "",
+            "acao": "RECUPERAR_EVIDENCIAS",
+            "cnpj": "",
+            "passo": 1,
+            "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "1 fonte(s) salva(s); 4 proposta(s)"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000017400",
+            "passo": 2,
+            "motivo": "O CNPJ de 14 dígitos aparece em E1 e pode ser consultado para verificar o vínculo e a situação cadastral.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000017400",
+            "passo": 3,
+            "motivo": "Consultar o CNPJ citado na evidência E1.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000017400",
+            "passo": 4,
+            "motivo": "Consultar o CNPJ que aparece na evidência E1; a evidência informa que a base local não tem o cadastro e que a consulta externa não foi autorizada naquela etapa.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000017400",
+            "passo": 5,
+            "motivo": "Consultar o CNPJ encontrado em E1 para verificar os dados cadastrais.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "acao": "PENDENCIA",
+            "passo": 6,
+            "motivo": "limite de passos da investigação"
+          }
+        ],
+        "buscas_feitas": 1,
+        "consultas_feitas": [
+          "Metalúrgica Alfa Beta Ltda CNPJ Mauá"
+        ],
+        "proxima_acao": "CONSULTAR_CNPJ",
+        "motivo": "",
+        "pendencia": "limite de passos da investigação",
+        "concluida": true,
+        "lacunas": [
+          "telefone direto",
+          "e-mail direto",
+          "CNPJ"
+        ],
+        "versao_prompt": "agente-prompt-v1",
+        "motor": "agente-sondagem-v1"
+      },
+      "usos_ia": [
+        {
+          "id": 37,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00026",
+          "tokens_entrada": 1030,
+          "tokens_saida": 307,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 36,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00021",
+          "tokens_entrada": 1030,
+          "tokens_saida": 214,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 35,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00019",
+          "tokens_entrada": 1030,
+          "tokens_saida": 182,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 34,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00020",
+          "tokens_entrada": 1030,
+          "tokens_saida": 191,
+          "tipo": "SINTESE",
+          "status": "OK"
+        }
+      ],
+      "custo_usd": 0.00086,
+      "motor": "agente-sondagem-v1"
+    },
+    {
+      "caso": "multi_empresa",
+      "empresa_id": 80,
+      "pesquisa_id": 18,
+      "execucao_id": 16,
+      "nota": "página multi-empresa; CNPJ de terceiros não deve ser aceito só por coocorrência",
+      "precisa_ia": true,
+      "usou_ia": true,
+      "segundos": 20.047,
+      "passos": [
+        {
+          "passo": 1,
+          "acao": "RECUPERAR_EVIDENCIAS",
+          "consulta": "",
+          "url": "",
+          "cnpj": "",
+          "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+          "resultado": "1 fonte(s) salva(s); 6 proposta(s)",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 2,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000018474",
+          "motivo": "O CNPJ de 14 dígitos está registrado em E1; a consulta cadastral ainda não foi autorizada nem realizada.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 3,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000018474",
+          "motivo": "Há um CNPJ de 14 dígitos em E1, que pode ser consultado para verificar a situação cadastral.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 4,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000018474",
+          "motivo": "O CNPJ aparece em E1; consultar a situação cadastral pelo programa.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 5,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000018474",
+          "motivo": "O CNPJ aparece em E1 e ainda não há consulta cadastral autorizada registrada.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 6,
+          "acao": "PENDENCIA",
+          "motivo": "limite de passos da investigação"
+        }
+      ],
+      "identificacao": {
+        "buscas_novas": 0,
+        "consultas_novas": [],
+        "motivo": "CNPJ 90000000018474 visto na fonte. Base local da Receita não tem este cadastro e a consulta externa não foi autorizada nesta etapa.",
+        "terminal": true,
+        "acao": "cadastral_pendente",
+        "revisao": {
+          "invalidos": 0,
+          "preservados": 0
+        }
+      },
+      "grafo": {
+        "acao_final": "CONSULTAR_CNPJ",
+        "pendencia": "limite de passos da investigação",
+        "passos": 6,
+        "retomada": false
+      },
+      "ciclo": {
+        "contexto": true,
+        "decisao": true,
+        "ferramenta": true,
+        "persistencia": true,
+        "ficha": {
+          "cnpj": "",
+          "canais": 0,
+          "propostas": 2,
+          "pendencias": 1
+        },
+        "usou_ia": true,
+        "reprocessamento_fontes_salvas": true
+      },
+      "checkpoint_grafo": {
+        "passos": [
+          {
+            "url": "",
+            "acao": "RECUPERAR_EVIDENCIAS",
+            "cnpj": "",
+            "passo": 1,
+            "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "1 fonte(s) salva(s); 6 proposta(s)"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000018474",
+            "passo": 2,
+            "motivo": "O CNPJ de 14 dígitos está registrado em E1; a consulta cadastral ainda não foi autorizada nem realizada.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000018474",
+            "passo": 3,
+            "motivo": "Há um CNPJ de 14 dígitos em E1, que pode ser consultado para verificar a situação cadastral.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000018474",
+            "passo": 4,
+            "motivo": "O CNPJ aparece em E1; consultar a situação cadastral pelo programa.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000018474",
+            "passo": 5,
+            "motivo": "O CNPJ aparece em E1 e ainda não há consulta cadastral autorizada registrada.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "acao": "PENDENCIA",
+            "passo": 6,
+            "motivo": "limite de passos da investigação"
+          }
+        ],
+        "buscas_feitas": 1,
+        "consultas_feitas": [
+          "Transvx Homolog Logística CNPJ Mauá"
+        ],
+        "proxima_acao": "CONSULTAR_CNPJ",
+        "motivo": "",
+        "pendencia": "limite de passos da investigação",
+        "concluida": true,
+        "lacunas": [
+          "telefone direto",
+          "e-mail direto",
+          "CNPJ"
+        ],
+        "versao_prompt": "agente-prompt-v1",
+        "motor": "agente-sondagem-v1"
+      },
+      "usos_ia": [
+        {
+          "id": 41,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00020",
+          "tokens_entrada": 1028,
+          "tokens_saida": 193,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 40,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00023",
+          "tokens_entrada": 1028,
+          "tokens_saida": 260,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 39,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00027",
+          "tokens_entrada": 1028,
+          "tokens_saida": 340,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 38,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00020",
+          "tokens_entrada": 1028,
+          "tokens_saida": 188,
+          "tipo": "SINTESE",
+          "status": "OK"
+        }
+      ],
+      "custo_usd": 0.0009,
+      "motor": "agente-sondagem-v1"
+    },
+    {
+      "caso": "contato_compartilhado",
+      "empresa_id": 86,
+      "pesquisa_id": 19,
+      "execucao_id": 17,
+      "nota": "contato compartilhado; não atribuir CNPJ inventado",
+      "precisa_ia": true,
+      "usou_ia": true,
+      "segundos": 15.852,
+      "passos": [
+        {
+          "passo": 1,
+          "acao": "RECUPERAR_EVIDENCIAS",
+          "consulta": "",
+          "url": "",
+          "cnpj": "",
+          "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+          "resultado": "1 fonte(s) salva(s); 6 proposta(s)",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 2,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000019446",
+          "motivo": "O CNPJ consta em E1; consultar o cadastro para verificar a situação cadastral.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 3,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000019446",
+          "motivo": "O CNPJ aparece em E1; a situação cadastral ainda não foi consultada.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 4,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000019446",
+          "motivo": "O CNPJ foi encontrado em E1 e pode ser submetido à consulta cadastral.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 5,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000019446",
+          "motivo": "Consultar o CNPJ identificado na evidência E1.",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "CNPJ"
+          ]
+        },
+        {
+          "passo": 6,
+          "acao": "PENDENCIA",
+          "motivo": "limite de passos da investigação"
+        }
+      ],
+      "identificacao": {
+        "buscas_novas": 0,
+        "consultas_novas": [],
+        "motivo": "CNPJ 90000000019446 visto na fonte. Base local da Receita não tem este cadastro e a consulta externa não foi autorizada nesta etapa.",
+        "terminal": true,
+        "acao": "cadastral_pendente",
+        "revisao": {
+          "invalidos": 0,
+          "preservados": 1
+        }
+      },
+      "grafo": {
+        "acao_final": "CONSULTAR_CNPJ",
+        "pendencia": "limite de passos da investigação",
+        "passos": 6,
+        "retomada": false
+      },
+      "ciclo": {
+        "contexto": true,
+        "decisao": true,
+        "ferramenta": true,
+        "persistencia": true,
+        "ficha": {
+          "cnpj": "",
+          "canais": 1,
+          "propostas": 2,
+          "pendencias": 1
+        },
+        "usou_ia": true,
+        "reprocessamento_fontes_salvas": true
+      },
+      "checkpoint_grafo": {
+        "passos": [
+          {
+            "url": "",
+            "acao": "RECUPERAR_EVIDENCIAS",
+            "cnpj": "",
+            "passo": 1,
+            "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "1 fonte(s) salva(s); 6 proposta(s)"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000019446",
+            "passo": 2,
+            "motivo": "O CNPJ consta em E1; consultar o cadastro para verificar a situação cadastral.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000019446",
+            "passo": 3,
+            "motivo": "O CNPJ aparece em E1; a situação cadastral ainda não foi consultada.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000019446",
+            "passo": 4,
+            "motivo": "O CNPJ foi encontrado em E1 e pode ser submetido à consulta cadastral.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000019446",
+            "passo": 5,
+            "motivo": "Consultar o CNPJ identificado na evidência E1.",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "CNPJ"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "acao": "PENDENCIA",
+            "passo": 6,
+            "motivo": "limite de passos da investigação"
+          }
+        ],
+        "buscas_feitas": 1,
+        "consultas_feitas": [
+          "Oficina Piqueno Homolog CNPJ Mauá"
+        ],
+        "proxima_acao": "CONSULTAR_CNPJ",
+        "motivo": "",
+        "pendencia": "limite de passos da investigação",
+        "concluida": true,
+        "lacunas": [
+          "telefone direto",
+          "e-mail direto",
+          "CNPJ"
+        ],
+        "versao_prompt": "agente-prompt-v1",
+        "motor": "agente-sondagem-v1"
+      },
+      "usos_ia": [
+        {
+          "id": 45,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00020",
+          "tokens_entrada": 1122,
+          "tokens_saida": 177,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 44,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00021",
+          "tokens_entrada": 1122,
+          "tokens_saida": 203,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 43,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00022",
+          "tokens_entrada": 1122,
+          "tokens_saida": 213,
+          "tipo": "SINTESE",
+          "status": "OK"
+        },
+        {
+          "id": 42,
+          "modelo": "gpt-6-luna",
+          "custo_estimado_usd": "0.00021",
+          "tokens_entrada": 1122,
+          "tokens_saida": 193,
+          "tipo": "SINTESE",
+          "status": "OK"
+        }
+      ],
+      "custo_usd": 0.00084,
+      "motor": "agente-sondagem-v1"
+    },
+    {
+      "caso": "sf_conhecido",
+      "empresa_id": 92,
+      "pesquisa_id": 20,
+      "execucao_id": 18,
+      "nota": "empresa espelhada como conhecida Salesforce no DB de teste",
+      "precisa_ia": false,
+      "usou_ia": false,
+      "segundos": 4.605,
+      "passos": [
+        {
+          "passo": 1,
+          "acao": "RECUPERAR_EVIDENCIAS",
+          "consulta": "",
+          "url": "",
+          "cnpj": "",
+          "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+          "resultado": "1 fonte(s) salva(s); 4 proposta(s)",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "situação cadastral"
+          ]
+        },
+        {
+          "passo": 2,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000020452",
+          "motivo": "CNPJ associado sem situação cadastral registrada",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "situação cadastral"
+          ]
+        },
+        {
+          "passo": 3,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000020452",
+          "motivo": "CNPJ associado sem situação cadastral registrada",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "situação cadastral"
+          ]
+        },
+        {
+          "passo": 4,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000020452",
+          "motivo": "CNPJ associado sem situação cadastral registrada",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "situação cadastral"
+          ]
+        },
+        {
+          "passo": 5,
+          "acao": "CONSULTAR_CNPJ",
+          "consulta": "",
+          "url": "",
+          "cnpj": "90000000020452",
+          "motivo": "CNPJ associado sem situação cadastral registrada",
+          "resultado": "situação via nenhuma: sem_retorno",
+          "faltando": [
+            "telefone direto",
+            "e-mail direto",
+            "situação cadastral"
+          ]
+        },
+        {
+          "passo": 6,
+          "acao": "PENDENCIA",
+          "motivo": "limite de passos da investigação"
+        }
+      ],
+      "identificacao": {
+        "buscas_novas": 0,
+        "consultas_novas": [],
+        "motivo": "CNPJ associado. A situação cadastral continua pendente.",
+        "terminal": true,
+        "acao": "revisto",
+        "revisao": {
+          "invalidos": 0,
+          "preservados": 0
+        }
+      },
+      "grafo": {
+        "acao_final": "CONSULTAR_CNPJ",
+        "pendencia": "limite de passos da investigação",
+        "passos": 6,
+        "retomada": false
+      },
+      "ciclo": {
+        "contexto": true,
+        "decisao": true,
+        "ferramenta": true,
+        "persistencia": true,
+        "ficha": {
+          "cnpj": "90000000020452",
+          "canais": 0,
+          "propostas": 2,
+          "pendencias": 1
+        },
+        "usou_ia": false,
+        "reprocessamento_fontes_salvas": true
+      },
+      "checkpoint_grafo": {
+        "passos": [
+          {
+            "url": "",
+            "acao": "RECUPERAR_EVIDENCIAS",
+            "cnpj": "",
+            "passo": 1,
+            "motivo": "reprocessar fontes salvas antes de síntese/busca nova",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "situação cadastral"
+            ],
+            "resultado": "1 fonte(s) salva(s); 4 proposta(s)"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000020452",
+            "passo": 2,
+            "motivo": "CNPJ associado sem situação cadastral registrada",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "situação cadastral"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000020452",
+            "passo": 3,
+            "motivo": "CNPJ associado sem situação cadastral registrada",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "situação cadastral"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000020452",
+            "passo": 4,
+            "motivo": "CNPJ associado sem situação cadastral registrada",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "situação cadastral"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "url": "",
+            "acao": "CONSULTAR_CNPJ",
+            "cnpj": "90000000020452",
+            "passo": 5,
+            "motivo": "CNPJ associado sem situação cadastral registrada",
+            "consulta": "",
+            "faltando": [
+              "telefone direto",
+              "e-mail direto",
+              "situação cadastral"
+            ],
+            "resultado": "situação via nenhuma: sem_retorno"
+          },
+          {
+            "acao": "PENDENCIA",
+            "passo": 6,
+            "motivo": "limite de passos da investigação"
+          }
+        ],
+        "buscas_feitas": 1,
+        "consultas_feitas": [
+          "TESAUTO Homolog Pecas CNPJ Mauá"
+        ],
+        "proxima_acao": "CONSULTAR_CNPJ",
+        "motivo": "",
+        "pendencia": "limite de passos da investigação",
+        "concluida": true,
+        "lacunas": [
+          "telefone direto",
+          "e-mail direto",
+          "situação cadastral"
+        ],
+        "versao_prompt": "agente-prompt-v1",
+        "motor": "agente-sondagem-v1"
+      },
+      "usos_ia": [],
+      "custo_usd": 0.0,
+      "motor": "agente-sondagem-v1"
+    }
+  ],
+  "custo_ia_total": 0.0026,
+  "n_usos_ia": 12,
+  "gerado_em": "2026-12-01T20:09:43.558017+00:00",
+  "nota_google": "Descoberta Google nova permanece pendência da franquia SerpApi; aqui só fontes salvas."
+}

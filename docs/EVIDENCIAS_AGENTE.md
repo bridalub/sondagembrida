@@ -1,114 +1,103 @@
 # Evidências — agente de sondagem (01/12/2026)
 
+Commit de referência preservado: **045d7ec**. Homologação local adicional abaixo — **sem push**, **sem tornar o agente padrão**.
+
 ## Ambiente efetivo
 
 | Item | Valor |
 |---|---|
-| Postgres prospecção | container `brida-prospeccao-pg`, volume `brida_prospeccao_pg`, host `127.0.0.1:55434` |
+| Postgres operacional (prospecção) | `brida-prospeccao-pg`, volume `brida_prospeccao_pg`, `127.0.0.1:55434`, DB `carteira` |
+| Postgres de teste (homologação) | `brida-prospeccao-pg-test`, volume `brida_prospeccao_pg_test`, `127.0.0.1:55435`, DB `prospeccao_test` / user `prospeccao_test` |
 | gpv2 (intocado) | `brida_gpv2_db` em `127.0.0.1:55432` |
-| Host Django (runserver/manage) | `POSTGRES_HOST=127.0.0.1` `POSTGRES_PORT=55434` |
-| Compose (VPS/containers) | `POSTGRES_HOST=db` `POSTGRES_PORT=5432` na rede `interna` |
-| Migração 0022 | presente em `django_migrations` + tabela `prospeccao_checkpointagente` |
-| Testes | sempre `DB_ENGINE=sqlite` (nunca a base operacional) |
+| Separação | instâncias Docker distintas; no servidor de teste **não existe** DB `carteira` |
+| Proteção ops | scripts/testes abortam se `NAME∈{carteira}` ou `PORT∈{55434,55432}` |
+| Migração 0022 | `CheckpointAgente` |
+| Testes de lock | PostgreSQL real (`test_agente_pg_concorrencia`) — **não** SQLite |
 
-## LangGraph / langchain-core
+## 1) Concorrência PostgreSQL (2 processos)
 
-| Etapa | Onde |
+Comando: `manage.py test prospeccao.tests.test_agente_pg_concorrencia` com env apontando a `55435`.
+
+| Prova | Resultado |
 |---|---|
-| Grafo construído | `planejamento.construir_grafo_plano`, `investigacao` StateGraph |
-| Grafo executado | `.invoke(...)` / `app.invoke(inicial)` |
-| Chamada real ao modelo | `ia.AnalisadorOpenAI._gerar` via `descoberta_google._ia` / `orcamento.executar_ia` |
-| Ferramentas | `KitFerramentas` + `langchain_uso.ferramentas_langchain` (`StructuredTool`) |
-| Validação estruturada | `json_schema` estrito do provedor + `validar_sintese` determinística |
-| Decisão → ação → contexto | nós `decidir` → `executar` → (loop) `avaliar`; checkpoint em `CheckpointAgente` |
+| Dois workers spawn | apenas um `ok=true` no lock (`SELECT FOR UPDATE` + `_lock`) |
+| Worker interrompido | após TTL, substituto assume (`worker_id` no checkpoint) |
+| 429 | `RetomadaFonte` criada; fica elegível quando `disponivel_em <= agora` |
+| Resultado externo incerto | marcado `resultado_incerto` / cobrança `incerta` — **sem** garantia falsa de ausência de cobrança |
+| Falha isolada | coberta em `test_agente_harness_retomada` (empresa 2 segue) |
 
-**langchain-core efetivo:** `StructuredTool` + schemas Pydantic. Sem metapacote `langchain`, sem LangSmith, sem ChatOpenAI.
+Artefato: `prospeccao/agente/eval/homolog_out/concorrencia.json`.
 
-**Checkpoint:** adaptador próprio (`CheckpointAgente`). Não é `PostgresSaver`/`MemorySaver` do LangGraph.
+## 2) Ciclo completo com IA real (fontes salvas)
 
-### Chamada real de IA (evidência)
+Homologação em `prospeccao_test` (pesquisas 16–20). Sem SerpApi novo.
 
-- `UsoIA` id **179**, modelo `gpt-6-luna`
-- custo estimado **US$ 0,000029** (116 in / 34 out)
-- resposta: `proxima_acao=PENDENCIA`, motivo “Falta o CNPJ…”
-- comando: `python -m prospeccao.agente.eval.demo_langgraph_ia --chamar --teto-usd 0.02`
-
-## 18 consultas com CNPJ no texto (pesquisa 4, primeiras 20)
-
-| Métrica | Valor |
-|---|---|
-| Consultas avaliadas | 20 |
-| Consultas com CNPJ no texto | **18** |
-| Menções CNPJ×empresa | 384 |
-| Empresas candidatas distintas | 141 |
-
-**18 ≠ 141 ≠ 384** — quantidade de consultas com CNPJ não é quantidade de empresas identificadas.
-
-Resumo de associação (heurística offline + Receita local + SF local):
-
-| Decisão | Menções |
-|---|---|
-| pendente (sem ficha local) | 183 |
-| aceita_provisoria | 74 |
-| investigar (município diverge) | 65 |
-| candidato_explicito | 51 |
-| rejeitada | 11 |
-
-Exemplos revisados:
-
-| Empresa candidata | CNPJ | Associação | Situação | Salesforce | Motivo |
+| Caso | IA? | Ações (resumo) | UsoIA | Custo | Persistência |
 |---|---|---|---|---|---|
-| TESAUTO - COMERCIO DE PECAS… | 71621452000139 | aceita_provisoria | ATIVA | CADASTRO_SEM_COMPRA | nome ↔ razão + CNPJ válido |
-| Síntese do Google (AI Overview) | 71621452000139 | candidato_explicito | ATIVA | CADASTRO_SEM_COMPRA | citação explícita; **não** cadastro validado |
-| AUTO PECAS DOMINIO LTDA | 56027113000640 | investigar | ATIVA | NOVA | município cadastral SP ≠ Ribeirão Pires |
-| RELAÇÃO DE ENDEREÇOS… | 18033552000161 | rejeitada | ATIVA | — | trecho multi-empresa / atribuição fraca |
+| cnpj_site | não (evidência basta) | `RECUPERAR_EVIDENCIAS` → … → `PENDENCIA` | — | 0 | propostas a partir de fonte salva |
+| fantasia_diff | sim | `RECUPERAR_EVIDENCIAS` → `CONSULTAR_CNPJ`× → `PENDENCIA` | 34–37 | ~0,00086 | propostas + pendência |
+| multi_empresa | sim | idem | 38–41 | ~0,00090 | propostas; assoc. de CNPJ de terceiro rejeitada na comparação |
+| contato_compartilhado | sim | `RECUPERAR_EVIDENCIAS` → … | 42–45 | ~0,00084 | contato compartilhado na lista |
+| sf_conhecido | não | `RECUPERAR_EVIDENCIAS` + id `revisto` | — | 0 | CNPJ + SF id na ficha |
 
-Associações evitadas: CNPJ só porque aparece na mesma resposta; AI Overview como confirmação cadastral; município divergente sem investigação.
+**Ciclo demonstrado:** contexto (fontes salvas) → decisão (IA ou heurística) → ferramenta (`RECUPERAR_EVIDENCIAS` / `CONSULTAR_CNPJ`) → retorno interpretado → validação/guarda → `CheckpointAgente` + `DadoColetado` → ficha atualizada.
 
-## Comparação clássico × agente (fontes isoladas / sqlite)
+`RECUPERAR_EVIDENCIAS` = **reprocessamento de fontes salvas**, não descoberta Google nova.
 
-Casos determinísticos (extração + regras): CNPJ rodapé, WhatsApp link, e-mail contador, multi-empresa.
+Artefato: `prospeccao/agente/eval/homolog_out/ciclo_ia.json`.
 
-- Contatos de terceiro / multi-empresa: **não** `aceita_provisoria` só por coocorrência
-- WhatsApp só com link explícito
-- E-mail de contador permanece identificado (não some)
+## 3) Interrupção real + retomada
 
-**Limitação:** isso mede interpretação/associação sobre evidências salvas, **não** melhora de descoberta Google nova (franquia SerpApi = 0).
-
-## Retomada e isolamento (sqlite)
-
-Testes em `test_agente_harness_retomada`:
-
-- checkpoint salva/retoma sem duplicar telefone/empresa
-- lock impede segundo worker
-- falha isolada → `PENDENCIA`; segunda empresa segue
-- 429 → `retomada.agendar`
-- confirma ausência de `PostgresSaver`
-
-## Interface / Buscar sem franquia
-
-Com `PROSPECCAO_MOTOR_PESQUISA=agente` e SerpApi searches_left=0:
-
-- **impedimento** específico (não inicia; não gasta OpenAI sozinho)
-- clássico mantém aviso de fallback OpenAI (comportamento pré-existente)
-- opt-in: `PROSPECCAO_AGENTE_PERMITIR_FALLBACK_OPENAI=1`
-
-## Próxima pesquisa real (quando houver franquia)
-
-| Item | Proposta |
+| Etapa | Evidência |
 |---|---|
-| Distribuição | 4 buscas clássico + 4 agente (mesmo objetivo) **ou** duas execuções sequenciais espelhadas |
-| Região/atividades/meta | idênticas |
-| Cache | registrar `search_metadata.status=Cached` vs nova |
-| Orçamento máx. | residual do teto global (~US$ 0,85) + franquia incluída disponível |
-| Parada | meta leads / franquia 0 / teto / 2 rodadas sem avanço |
-| Código | congelado na tag/commit da medição |
+| Processo 1 | `HOMOLOG_PARAR_APOS_PASSO=1` → `RuntimeError HOMOLOG_INTERRUPT` após 1º passo persistido |
+| Checkpoint | passos/consultas/`evidencias_recuperadas` em `CheckpointAgente` |
+| Processo 2 | `retomada=true`; continua sem duplicar a recuperação já feita |
+| Adaptador | `estado_grafo_de_checkpoint()` reconstitui `EstadoGrafo`; **não** é `PostgresSaver` |
 
-8 buscas = teste de funcionamento, **não** prova ampla de superioridade.
+Artefato: `prospeccao/agente/eval/homolog_out/retomada.json`.
+
+## 4) Comparação clássico × agente (mesmo lote / fontes salvas)
+
+Linha por empresa (DB de teste, conjuntos isolados por motor):
+
+| Caso | Clássico | Agente | CNPJ proposto | Evidência assoc. | SF | Revisão fontes |
+|---|---|---|---|---|---|---|
+| cnpj_site | cadastral_pendente | cadastral_pendente | 11222333000181 | pendente (sem ficha Receita local) | NOVA | pendência |
+| fantasia_diff | cadastral_pendente | cadastral_pendente | 22333444000155 | rejeitada (nome≠razão local) | NOVA | pendência |
+| multi_empresa | cadastral_pendente | cadastral_pendente | 33444555000166 | rejeitada (terceiro) | NOVA | pendência |
+| contato_compartilhado | cadastral_pendente | cadastral_pendente | — | — | — | pendência |
+| sf_conhecido | revisto | revisto | (CNPJ da ficha) | pendente p/ cadastro local | CADASTRO_SEM_COMPRA | acerto |
+
+Separação explícita: **candidato a CNPJ** ≠ **identidade associada** ≠ **situação cadastral** ≠ **correspondência Salesforce**. CNPJ candidato no SF **não** basta se o vínculo de identidade continuar provisório.
+
+### Os 65 casos com município diferente
+
+Denominador: **384** menções CNPJ×empresa (análise offline 18/20 consultas). Destas, **65** = `investigar` por município cadastral ≠ região da pesquisa. Município diferente, **isoladamente**, não confirma nem rejeita identidade.
+
+Artefato: `prospeccao/agente/eval/homolog_out/comparacao_motores.json`.
+
+## 5) Validação autenticada (navegador)
+
+Servidor local `127.0.0.1:8765` no DB de teste; usuário `homolog`.
+
+| Tela | Observado |
+|---|---|
+| Execução 15 | andamento/etapa UX; **Conhecidas no Salesforce (1)** separado |
+| Lista `?fila=INVESTIGAR` | TESAUTO, Piqueno, Transvx, Metaltezza, BJ Diesel; telefone na lista |
+| Ficha empresa 74 | `pagina_salva` / `proposta_agente_*` com fonte `ConsultaWeb#…:fonte_salva`; `pendencia_agente`; SF “não consta” |
+| Correção | filtro `nd` compatível com Django 6 (`mark_safe`) |
+
+Artefato: `prospeccao/agente/eval/homolog_out/ui.json`.
+
+## Recomendação de padrão
+
+**Não** tornar o agente padrão em produção ainda.
+
+Falta para recomendar: descoberta Google nova (franquia SerpApi), amostra humana das associações provisórias, e qualidade estável das decisões de IA sem loop de `CONSULTAR_CNPJ` quando a base local não tem o CNPJ.
 
 ## Pendências exatas
 
-1. Comparação A/B de **descoberta nova** (SerpApi sem saldo agora)
-2. Postgres local em 55434 — reconciliar porta na documentação da equipe; VPS Compose usa `db:5432`
-3. Avaliação humana das 74 “aceita_provisoria” (amostra) antes de promover motor agente
-4. Publicação VPS **não** feita nesta etapa
+1. Descoberta real pelo Google — franquia SerpApi (não bloqueia o restante da homologação)
+2. Publicação VPS — não feita
+3. Agente como default — não ativado

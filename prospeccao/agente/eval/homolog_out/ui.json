@@ -1,0 +1,37 @@
+{
+  "autenticado": true,
+  "usuario": "homolog",
+  "servidor": "http://127.0.0.1:8765",
+  "banco": {"name": "prospeccao_test", "port": "55435", "host": "127.0.0.1"},
+  "execucao": {
+    "id": 15,
+    "pesquisa": "Homolog Ciclo IA fantasia_diff",
+    "url": "/prospeccao/execucoes/15/",
+    "observado": [
+      "Andamento com etapa UX persistida",
+      "Conhecidas no Salesforce (1) separado",
+      "Disponíveis para abordar (0)",
+      "Cruzamento pendente quando carteira local vazia"
+    ]
+  },
+  "lista": {
+    "url": "/prospeccao/pesquisas/17/lista/?fila=INVESTIGAR",
+    "empresas_visiveis": ["TESAUTO", "Piqueno", "Transvx", "Metaltezza Homolog", "BJ Diesel"],
+    "contato_lista": "(11) 98877-6655 em Piqueno / BJ Diesel"
+  },
+  "ficha_empresa": {
+    "id": 74,
+    "url": "/prospeccao/empresas/74/",
+    "titulo": "Metaltezza Homolog",
+    "campos_persistidos": [
+      "pagina_salva · homolog_fonte_salva",
+      "proposta_agente_cnpj · ConsultaWeb#71:fonte_salva",
+      "proposta_agente_email · ConsultaWeb#71:fonte_salva",
+      "pendencia_agente · agente"
+    ],
+    "salesforce": "Não consta na carteira sincronizada",
+    "nota_fonte": "Reprocessamento de fonte salva (ConsultaWeb/homolog_fonte_salva), não descoberta Google nova"
+  },
+  "correcao_ui": "carteira_tags.nd: format_html sem args quebrava no Django 6 — trocado por mark_safe",
+  "exportacao": "CSV endpoint autenticado em /prospeccao/pesquisas/17/csv/ (download)"
+}

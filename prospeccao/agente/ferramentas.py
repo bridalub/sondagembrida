@@ -130,7 +130,7 @@ class KitFerramentas:
         if finalidade:
             qs = qs.filter(finalidade=finalidade)
         rows = list(qs.order_by("-pk")[:limite].values(
-            "pk", "consulta", "provedor", "finalidade", "resultados", "analise", "acoes", "criado_em"))
+            "pk", "consulta", "provedor", "finalidade", "resultados", "analise", "acoes", "criada_em"))
         # remove qualquer vestígio de chave
         for r in rows:
             for a in (r.get("acoes") or []):

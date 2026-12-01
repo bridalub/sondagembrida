@@ -1,0 +1,47 @@
+{
+  "eventos": [
+    {
+      "worker": "HA",
+      "fase": "lock",
+      "ok": true,
+      "db": "prospeccao_test"
+    },
+    {
+      "worker": "HB",
+      "fase": "lock",
+      "ok": false,
+      "db": "prospeccao_test"
+    },
+    {
+      "worker": "HA",
+      "fase": "unlock",
+      "ok": true
+    }
+  ],
+  "locks": [
+    {
+      "worker": "HA",
+      "fase": "lock",
+      "ok": true,
+      "db": "prospeccao_test"
+    },
+    {
+      "worker": "HB",
+      "fase": "lock",
+      "ok": false,
+      "db": "prospeccao_test"
+    }
+  ],
+  "oks": [
+    false,
+    true
+  ],
+  "takeover": "substituto",
+  "exitcodes": [
+    0,
+    0
+  ],
+  "name": "prospeccao_test",
+  "port": "55435",
+  "host": "127.0.0.1"
+}
