@@ -213,6 +213,8 @@ tr:last-child > td { border-bottom: 0; }
 .tabela { overflow-x: auto; border: 1px solid var(--bd); border-radius: var(--raio); background: var(--card); box-shadow: var(--sombra); margin-bottom: 16px; }
 .tabela table { min-width: 640px; }
 .card .tabela { box-shadow: none; }
+/* lista longa (data-max-itens): no máximo N itens à vista, medidos no script de base; o resto pela rolagem */
+.lista-rolagem.rola { overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; scrollbar-width: thin; }
 table.simples td, table.simples th { padding: 7px 8px; }
 
 /* ---------------------------------------------------------------- etiquetas */

@@ -164,3 +164,30 @@
   });
 })();
 </script>
+
+<script>
+/* Listas longas (.lista-rolagem com data-max-itens): mostra no máximo N itens e rola o restante na área.
+   A altura é medida quando a lista está visível (inclusive ao abrir uma seção que estava fechada). */
+(function () {
+  function ajustar(box) {
+    var max = parseInt(box.getAttribute("data-max-itens"), 10) || 10;
+    var itens = box.children;
+    box.style.maxHeight = ""; box.classList.remove("rola");
+    if (itens.length <= max || !box.offsetParent) return;
+    var topo = box.getBoundingClientRect().top;
+    var base = itens[max - 1].getBoundingClientRect().bottom;
+    box.style.maxHeight = Math.ceil(base - topo + 2) + "px";
+    box.classList.add("rola");
+    if (!box.hasAttribute("tabindex")) box.tabIndex = 0;  /* rolagem também pelo teclado */
+  }
+  window.bridaAjustarListas = function () { Array.prototype.forEach.call(document.querySelectorAll(".lista-rolagem"), ajustar); };
+  var caixas = document.querySelectorAll(".lista-rolagem");
+  Array.prototype.forEach.call(caixas, ajustar);
+  var t;
+  window.addEventListener("resize", function () {
+    clearTimeout(t);
+    t = setTimeout(window.bridaAjustarListas, 150);
+  });
+})();
+</script>
+

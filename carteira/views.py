@@ -64,14 +64,37 @@ def _lista_empresas(request, *, somente_novas):
     return form, qs.order_by("nome")
 
 
+DIAS_SEM_COMPRA_CONHECIDAS = 120  # "Empresas já conhecidas": cliente ativo (comprou nesse prazo) não aparece
+
+
+def dias_sem_compra_conhecidas():
+    import os
+    try:
+        return max(1, int(os.getenv("CARTEIRA_DIAS_SEM_COMPRA") or DIAS_SEM_COMPRA_CONHECIDAS))
+    except ValueError:
+        return DIAS_SEM_COMPRA_CONHECIDAS
+
+
+def excluir_clientes_ativos(qs, dias):
+    """Tira quem comprou nos últimos `dias`: pela nota fiscal sincronizada OU pela última compra do cadastro do
+    Salesforce (qualquer das duas basta). Quem nunca comprou continua."""
+    from datetime import timedelta
+    from django.db.models import Q
+    limite = timezone.localdate() - timedelta(days=dias)
+    return qs.exclude(Q(indicador__ultima_compra__gte=limite) | Q(ultima_compra_cadastro__gte=limite))
+
+
 @login_required
 def empresas(request):
     form, qs = _lista_empresas(request, somente_novas=False)
+    dias = dias_sem_compra_conhecidas()
+    qs = excluir_clientes_ativos(qs, dias)  # só quem está há mais de `dias` sem comprar (para todos os perfis)
     pagina = Paginator(qs, 50).get_page(request.GET.get("page"))
     from prospeccao.services.cruzamento import cruzamento_atual
     atual, quando, horas = cruzamento_atual()
     return render(request, "carteira/empresas.html", {
         "form": form, "pagina": pagina, "total": qs.count(), "titulo": "Carteira Salesforce", "somente_novas": False,
+        "dias_sem_compra": dias,
         "cruzamento_atual": atual, "cruzamento_quando": quando, "cruzamento_horas": horas,
         "rot_compra": _rotulos(SituacaoCompra.choices), "rot_contato": _rotulos(SituacaoContato.choices),
         "querystring": _querystring_sem_pagina(request),

@@ -1,5 +1,5 @@
 {% load humanize %}{% if vendas %}
-<div class="vnf-lista">
+<div class="vnf-lista lista-rolagem" data-max-itens="10" aria-label="Vendas: 10 clientes à vista, role para ver os demais">
   {% for v in vendas %}
   <article class="vnf-cli">
     <header class="vnf-cab">

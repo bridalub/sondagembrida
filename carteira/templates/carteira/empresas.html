@@ -9,7 +9,7 @@
     <p class="lead">Contas da carteira sem nenhuma tentativa de contato registrada e não marcadas como “não contatar”. Empresas já abordadas seguem em <a href="{% url 'carteira:retornos' %}">Acompanhar retornos</a>.</p>
     {% else %}
     <h1>Carteira Salesforce <span class="contador">{{ total|intcomma }} empresa{{ total|pluralize }}</span></h1>
-    <p class="lead">Empresas já conhecidas. Não entram como novos leads.</p>
+    <p class="lead">Empresas já conhecidas, <strong>sem compra há mais de {{ dias_sem_compra }} dias</strong>; clientes ativos não aparecem aqui. Não entram como novos leads.</p>
     <p class="mut peq">{% if cruzamento_quando %}Sincronizada em {{ cruzamento_quando|date:"d/m/Y H:i" }}.{% else %}Nenhuma sincronização registrada.{% endif %} {% if not cruzamento_atual %}A prospecção continua com esta base.{% endif %}</p>
     {% endif %}
   </div>

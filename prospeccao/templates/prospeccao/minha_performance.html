@@ -335,7 +335,10 @@
     var abrir = s.hidden;
     s.hidden = !abrir;
     b.setAttribute("aria-expanded", abrir ? "true" : "false");
-    if (abrir) s.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (abrir) {
+      if (window.bridaAjustarListas) window.bridaAjustarListas();  /* mede a lista agora que está visível */
+      s.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   });
 })();
 

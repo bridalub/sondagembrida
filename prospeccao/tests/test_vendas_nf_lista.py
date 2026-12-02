@@ -82,6 +82,7 @@ class VendasNfListaTests(TestCase):
         url = reverse("prospeccao:captacao")
         html = self.client.get(url, {"mes": "2026-11"}).content.decode()
         self.assertIn('id="vendas-mes"', html)
+        self.assertIn('class="vnf-lista lista-rolagem" data-max-itens="10"', html)  # 10 à vista, o resto rola
         self.assertIn("Auto Peças Reis", html)
         self.assertIn("Frota Sul", html)
         self.assertIn("atendido por <b>Bia</b>", html)
@@ -90,3 +91,10 @@ class VendasNfListaTests(TestCase):
         self.assertNotIn("Auto Peças Reis", html)
         html = self.client.get(url, {"mes": "2026-10"}).content.decode()
         self.assertIn("Nenhuma venda confirmada por nota fiscal neste mês", html)
+
+    def test_scripts_da_pagina_bem_fechados(self):
+        """Toda <script> aberta é fechada (um script sem fechamento quebra o JavaScript comum: menu, avisos...)."""
+        self.client.force_login(self.adm)
+        for url in (reverse("prospeccao:captacao"), reverse("prospeccao:minha_performance"), reverse("carteira:empresas")):
+            html = self.client.get(url).content.decode()
+            self.assertEqual(html.count("<script"), html.count("</script>"), url)
