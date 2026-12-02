@@ -298,6 +298,7 @@ class Empresa(models.Model):
     class Meta:
         ordering = ["nome"]
         indexes = [
+            models.Index(fields=["nome"], name="carteira_em_nome_idx"),  # lista paginada por nome (39 mil contas)
             models.Index(fields=["segmento"]),
             models.Index(fields=["uf", "cidade"]),
             models.Index(fields=["codigo_cliente"]),

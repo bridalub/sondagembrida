@@ -53,18 +53,104 @@ def _tem_cnpj(empresa):
     return bool(empresa.cnpj)
 
 
-def _ambiguo(empresa):
-    if empresa.dados_coletados.filter(campo__in=("cnpj_candidato", "cnpj_outra_unidade")).exists():
-        return True
-    if empresa.candidatos.filter(status=Candidato.Status.CONFLITO).exists():
-        return True
+# Dados coletados que as dimensões consultam. Numa lista, precarregar() busca todos de uma vez para a página.
+CAMPOS_DIMENSOES = ("cnpj_informado_invalido", "cnpj_outra_cidade", "verificacao_situacao",
+                    "cnpj_candidato", "cnpj_outra_unidade")
+
+
+def precarregar(empresas):
+    """Pré-carrega, em poucas consultas, o que resumo() consultaria empresa a empresa (lista paginada).
+    Os critérios não mudam: só a origem dos dados. Sem pré-carga, cada função consulta como antes."""
+    from collections import defaultdict
+    from carteira.models import LeadSalesforce
+    empresas = [e for e in empresas if e is not None]
+    ids = [e.pk for e in empresas]
+    if not ids:
+        return
+    dados = defaultdict(list)
+    for eid, campo, valor in (DadoColetado.objects.filter(empresa_id__in=ids, campo__in=CAMPOS_DIMENSOES)
+                              .order_by("pk").values_list("empresa_id", "campo", "valor")):
+        dados[eid].append((campo, valor or ""))
+    conflito = set(Candidato.objects.filter(empresa_id__in=ids, status=Candidato.Status.CONFLITO)
+                   .values_list("empresa_id", flat=True))
+    revisar = set(SelecaoPesquisa.objects.filter(empresa_id__in=ids, fila=SelecaoPesquisa.Fila.REVISAR_IDENTIDADE)
+                  .values_list("empresa_id", flat=True))
+    cnpjs = {e.cnpj for e in empresas if e.cnpj}
+    leads = {l.cnpj: l for l in LeadSalesforce.objects.filter(cnpj__in=cnpjs)} if cnpjs else {}
+    raizes = defaultdict(list)
+    if cnpjs:
+        filtro = Q()
+        for r in {c[:8] for c in cnpjs}:
+            filtro |= Q(cnpj__startswith=r)
+        for eid, nome, cnpj in (Empresa.objects.filter(filtro, salesforce_id__isnull=False)
+                                .order_by("pk").values_list("pk", "nome", "cnpj")):
+            raizes[cnpj[:8]].append((eid, nome))
+    comum = {"limite": _limite_situacao(), "quando": data_carteira(), "conflito": conflito, "revisar": revisar,
+             "leads": leads, "raizes": raizes}
+    for e in empresas:
+        e._dims_pre = dict(comum, dados=dados.get(e.pk, []))
+
+
+def _pre(empresa):
+    return getattr(empresa, "_dims_pre", None)
+
+
+def _valores(empresa, campo):
+    pre = _pre(empresa)
+    if pre is not None:
+        return [v for c, v in pre["dados"] if c == campo]
+    return list(empresa.dados_coletados.filter(campo=campo).values_list("valor", flat=True))
+
+
+def _tem_dado(empresa, *campos):
+    pre = _pre(empresa)
+    if pre is not None:
+        return any(c in campos for c, _ in pre["dados"])
+    return empresa.dados_coletados.filter(campo__in=campos).exists()
+
+
+def _limite(empresa):
+    pre = _pre(empresa)
+    return pre["limite"] if pre is not None else _limite_situacao()
+
+
+def _conflito(empresa):
+    pre = _pre(empresa)
+    if pre is not None:
+        return empresa.pk in pre["conflito"]
+    return empresa.candidatos.filter(status=Candidato.Status.CONFLITO).exists()
+
+
+def _revisar(empresa):
+    pre = _pre(empresa)
+    if pre is not None:
+        return empresa.pk in pre["revisar"]
     return SelecaoPesquisa.objects.filter(empresa=empresa, fila=SelecaoPesquisa.Fila.REVISAR_IDENTIDADE).exists()
+
+
+def _cache_cruzamento(empresa):
+    """Cache no formato de cz.situacao_empresa, só com a raiz/lead desta empresa (ou None sem pré-carga)."""
+    pre = _pre(empresa)
+    if pre is None or not empresa.cnpj:
+        return None
+    raiz = empresa.cnpj[:8]
+    nomes = [n for eid, n in pre["raizes"].get(raiz, []) if eid != empresa.pk]
+    lead = pre["leads"].get(empresa.cnpj)
+    return {"raizes": {raiz: nomes}, "leads": {empresa.cnpj: lead} if lead else {}}
+
+
+def _ambiguo(empresa):
+    if _tem_dado(empresa, "cnpj_candidato", "cnpj_outra_unidade"):
+        return True
+    if _conflito(empresa):
+        return True
+    return _revisar(empresa)
 
 
 def classificacao_identificacao(empresa):
     """dict codigo, rotulo, detalhe. Um código por empresa."""
     invalido = empresa.cnpj_status in ("INVALIDO", "CPF") or (
-        not _tem_cnpj(empresa) and empresa.dados_coletados.filter(campo="cnpj_informado_invalido").exists())
+        not _tem_cnpj(empresa) and _tem_dado(empresa, "cnpj_informado_invalido"))
     if invalido and not _tem_cnpj(empresa):
         return {"codigo": "formato_invalido", "rotulo": "CNPJ informado com formato inválido",
                 "detalhe": "O número informado não passa na validação. Isso não é o mesmo que CNPJ não encontrado."}
@@ -78,23 +164,24 @@ def classificacao_identificacao(empresa):
             f"Fonte: {fonte}. "
             f"Competência ou consulta registrada: {consulta.strftime('%d/%m/%Y') if consulta else 'não informada'}."
         )
-        outra = empresa.dados_coletados.filter(campo="cnpj_outra_cidade").values_list("valor", flat=True).first()
-        if outra and sit.upper() == "ATIVA" and consulta and consulta >= _limite_situacao():
+        outra = next(iter(_valores(empresa, "cnpj_outra_cidade")), None)
+        limite = _limite(empresa)
+        if outra and sit.upper() == "ATIVA" and consulta and consulta >= limite:
             partes = [x.strip() for x in outra.split("|")]
             onde = partes[1] if len(partes) > 1 else "outro município"
             return {"codigo": "ativo_outra_cidade", "rotulo": f"CNPJ ativo localizado em outra cidade ({onde})",
                     "detalhe": (f"A pesquisa encontrou a empresa em {empresa.cidade}; o CNPJ com o mesmo nome está "
                                 f"registrado em {onde}. Possível matriz, filial ou endereço desatualizado na Receita. "
                                 f"Conferir na abordagem. {detalhe_datas}")}
-        if sit.upper() == "ATIVA" and consulta and consulta >= _limite_situacao():
+        if sit.upper() == "ATIVA" and consulta and consulta >= limite:
             return {"codigo": "ativo", "rotulo": "CNPJ ativo",
                     "detalhe": f"Situação ATIVA. {detalhe_datas}"}
         if sit and sit.upper() != "ATIVA":
             return {"codigo": "nao_ativo", "rotulo": f"CNPJ não ativo ({sit})",
                     "detalhe": f"Situação {sit}. Fora dos aptos para venda. {detalhe_datas}"}
-        ausente = empresa.dados_coletados.filter(
-            campo="verificacao_situacao", valor__icontains="não encontrado").exists()
-        falha = empresa.dados_coletados.filter(campo="verificacao_situacao", valor__startswith="FALHA").exists()
+        verif = _valores(empresa, "verificacao_situacao")
+        ausente = any("não encontrado" in (v or "").lower() for v in verif)
+        falha = any((v or "").startswith("FALHA") for v in verif)
         if ausente and falha:
             porque = ("A fonte complementar não tem este CNPJ. Uma nova consulta não foi concluída. "
                       "A situação anterior fica com a competência da base e não confirma o cadastro agora.")
@@ -117,12 +204,13 @@ def classificacao_identificacao(empresa):
 def classificacao_salesforce(empresa, oportunidade=None, carteira_ok=None):
     if carteira_ok is None:
         carteira_ok = carteira_integra()
-    sit, detalhe, _ = cz.situacao_empresa(empresa)
+    sit, detalhe, _ = cz.situacao_empresa(empresa, cache=_cache_cruzamento(empresa))
     tipo = getattr(oportunidade, "tipo", "") or ""
+    pre = _pre(empresa)
     status = getattr(oportunidade, "status", "") or ""
     if (empresa.salesforce_id or sit in CONHECIDAS or status == Oportunidade.Status.JA_CLIENTE
             or tipo in (Oportunidade.Tipo.LEAD_CONHECIDO, Oportunidade.Tipo.CADASTRO_SEM_COMPRA)):
-        quando = data_carteira()
+        quando = pre["quando"] if pre is not None else data_carteira()
         extra = f" Carteira de {quando:%d/%m/%Y %H:%M}." if quando else ""
         return {"codigo": "conhecida", "rotulo": "Conhecida na carteira", "detalhe": f"{detalhe}.{extra}"}
     if _possivel(empresa):
@@ -132,7 +220,7 @@ def classificacao_salesforce(empresa, oportunidade=None, carteira_ok=None):
         return {"codigo": "cruzamento_pendente", "rotulo": "Cruzamento pendente",
                 "detalhe": "Não há carteira Salesforce íntegra. A empresa não está confirmada como nova."}
     if _tem_cnpj(empresa):
-        quando = data_carteira()
+        quando = pre["quando"] if pre is not None else data_carteira()
         quando_txt = quando.strftime("%d/%m/%Y %H:%M") if quando else "data não registrada"
         return {"codigo": "nao_encontrada", "rotulo": "Não encontrada na carteira utilizada",
                 "detalhe": f"CNPJ conferido na carteira de {quando_txt}."}
@@ -141,9 +229,7 @@ def classificacao_salesforce(empresa, oportunidade=None, carteira_ok=None):
 
 
 def _possivel(empresa):
-    if SelecaoPesquisa.objects.filter(empresa=empresa, fila=SelecaoPesquisa.Fila.REVISAR_IDENTIDADE).exists():
-        return True
-    return empresa.candidatos.filter(status=Candidato.Status.CONFLITO).exists()
+    return _revisar(empresa) or _conflito(empresa)
 
 
 def classificacao_contato(empresa, oportunidade=None, abordagens=None, anotada=None):

@@ -212,7 +212,7 @@ def pesquisa_detalhe(request, pk):
     texto, url = apr.link_proximo_passo(p, ult)
     rot = dict(Candidato.Status.choices)
     from prospeccao.services import prontidao
-    conf = prontidao.conferir(p)
+    conf = prontidao.conferir(p, consultar_franquia=False)  # abrir a tela não chama a SerpApi
     execucoes = list(p.execucoes.all()[:20])
     # andamento da busca mais recente que já tem painel (funil: candidatas -> leads completos)
     painel = next(((e.progresso or {}).get("painel") for e in execucoes
@@ -508,6 +508,7 @@ def oportunidades(request):
     apr.anexar_contatos(lista)
     apr.anexar_selecao(lista)
     carteira_ok = dm.carteira_integra()
+    dm.precarregar([o.empresa for o in lista])  # uma consulta por tipo de dado para a página, não por empresa
     for o in lista:
         o.evidencia_principal = evid.get(o.empresa_id)
         o.etapa_cod, o.etapa_rot = apr.etapa_oportunidade(o)

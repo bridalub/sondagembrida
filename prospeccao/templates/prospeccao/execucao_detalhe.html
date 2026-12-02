@@ -1,7 +1,7 @@
 {% extends "carteira/base.html" %}
 {% block title %}Execução {{ ex.pk }}{% endblock %}
-{% block head_extra %}{% if atualizar %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
 {% block content %}
+<div id="ex-vivo" data-ativa="{% if atualizar %}1{% else %}0{% endif %}">
 <a class="voltar" href="{% url 'prospeccao:pesquisa_detalhe' ex.pesquisa_id %}">{% include "carteira/_icone.html" with nome="voltar" %}{{ ex.pesquisa.nome }}</a>
 <header class="pq-cab">
   <div>
@@ -110,4 +110,49 @@
   {% empty %}<tr><td colspan="6" class="mut">Nenhuma.</td></tr>{% endfor %}</table></div>
   <p class="mut peq">Candidata encontrada ainda não é oportunidade validada. O CNPJ, quando surgir, é associado a este mesmo registro.</p>
 </div></details>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+/* Execução em andamento: atualiza só este bloco a cada 5 s (sem recarregar a página).
+   Uma chamada por vez, pausa com a aba oculta ou com alguém digitando, mantém abertas as seções que estavam
+   abertas e para sozinha quando a execução termina (depois de mostrar o estado final). */
+(function () {
+  var vivo = document.getElementById("ex-vivo");
+  if (!vivo || vivo.dataset.ativa !== "1") return;
+  var INTERVALO = 5000, ocupado = false, t;
+  function chave(d, i) { var s = d.querySelector("summary"); return (s && s.id) || ("i" + i); }
+  function abertas() {
+    var out = [];
+    Array.prototype.forEach.call(vivo.querySelectorAll("details"), function (d, i) { if (d.open) out.push(chave(d, i)); });
+    return out;
+  }
+  function agendar() { clearTimeout(t); if (vivo.dataset.ativa === "1") t = setTimeout(atualizar, INTERVALO); }
+  function atualizar() {
+    var foco = document.activeElement;
+    if (ocupado || document.hidden || (foco && vivo.contains(foco) && /INPUT|TEXTAREA|SELECT/.test(foco.tagName))) {
+      return agendar();
+    }
+    ocupado = true;
+    var ab = abertas();
+    fetch(location.href, { credentials: "same-origin", cache: "no-store" })
+      .then(function (r) { if (!r.ok || r.redirected) throw new Error("http " + r.status); return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var novo = doc.getElementById("ex-vivo");
+        if (!novo) return;
+        vivo.innerHTML = novo.innerHTML;
+        vivo.dataset.ativa = novo.dataset.ativa;
+        Array.prototype.forEach.call(vivo.querySelectorAll("details"), function (d, i) {
+          if (ab.indexOf(chave(d, i)) >= 0) d.open = true;
+        });
+        if (doc.title) document.title = doc.title;
+      })
+      .catch(function () { /* sem conexão ou sessão expirada: tenta de novo no próximo ciclo */ })
+      .then(function () { ocupado = false; agendar(); });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) agendar(); });
+  agendar();
+})();
+</script>
 {% endblock %}

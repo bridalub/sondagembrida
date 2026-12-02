@@ -113,11 +113,27 @@ def em_teste():
     return "test" in sys.argv
 
 
+_CHAVE_FRANQUIA = "prontidao:franquia_serpapi"
+
+
 def franquia_serpapi():
-    """Saldo real da conta SerpApi (endpoint de conta: NÃO consome busca). None em teste ou sem chave."""
+    """Saldo real da conta SerpApi (endpoint de conta: NÃO consome busca). None em teste ou sem chave.
+    Cada leitura real fica guardada (com o horário) para as telas mostrarem sem chamar a SerpApi de novo."""
     if em_teste():
         return None
-    return _ler_conta_serpapi()
+    fr = _ler_conta_serpapi()
+    if fr and "erro" not in fr:
+        from django.core.cache import cache
+        cache.set(_CHAVE_FRANQUIA, {"em": timezone.now(), "dados": fr}, 6 * 3600)
+    return fr
+
+
+def franquia_serpapi_recente():
+    """Última leitura real da franquia ({em, dados}) ou None. Não faz chamada externa (usado ao abrir telas)."""
+    if em_teste():
+        return None
+    from django.core.cache import cache
+    return cache.get(_CHAVE_FRANQUIA)
 
 
 def _ler_conta_serpapi():
@@ -252,8 +268,10 @@ def verificar(pesquisa):
     return r["impedimentos"], r["avisos"]
 
 
-def conferir(pesquisa):
-    """{impedimentos, avisos, info}: info = saldo de orçamento, limites e franquia, mostrado antes de executar."""
+def conferir(pesquisa, consultar_franquia=True):
+    """{impedimentos, avisos, info}: info = saldo de orçamento, limites e franquia, mostrado antes de executar.
+    consultar_franquia=False (ao só ABRIR a tela): não chama a SerpApi; usa a última leitura real, se houver, e diz
+    de quando é. Executar e o worker sempre consultam o saldo real antes de rodar."""
     from prospeccao.models import Fonte, UsoFonte
     from prospeccao.services import cruzamento as cz
     imp, avisos, info = [], [], []
@@ -293,7 +311,17 @@ def conferir(pesquisa):
             info.append(
                 f"Google registrado hoje neste sistema: {hoje} requisição(ões). "
                 "Não há teto diário interno. O limite é a franquia incluída da conta SerpApi.")
-            fr = franquia_serpapi()
+            if consultar_franquia:
+                fr = franquia_serpapi()
+            else:
+                ultima = franquia_serpapi_recente()
+                fr = ultima["dados"] if ultima else None
+                if ultima:
+                    info.append(f"Franquia SerpApi conforme a última leitura, às "
+                                f"{timezone.localtime(ultima['em']):%d/%m %H:%M} (conferida de novo ao executar).")
+                else:
+                    info.append("Saldo da franquia SerpApi: conferido na hora de executar "
+                                "(não é consultado só para abrir esta tela).")
             if em_teste():
                 fr = None
             if fr and "erro" not in fr:

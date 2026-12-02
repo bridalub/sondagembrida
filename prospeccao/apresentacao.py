@@ -68,7 +68,7 @@ def whatsapp_publicado(canais):
     return None
 
 
-def contato_lista(empresa, canais=None):
+def contato_lista(empresa, canais=None, email_oculto_ids=None):
     canais = list(canais if canais is not None else empresa.canais.all())
     tel = melhor_canal(canais, CanalEmpresa.Tipo.TELEFONE)
     email = melhor_canal(canais, CanalEmpresa.Tipo.EMAIL)
@@ -85,7 +85,12 @@ def contato_lista(empresa, canais=None):
     email_valor = (email.valor if email else "") or email_cad
     tel_nivel = tel.nivel if tel else ("CADASTRAL" if tel_cad else "")
     email_nivel = email.nivel if email else ("CADASTRAL" if email_cad else "")
-    email_oculto = not email_valor and empresa.dados_coletados.filter(campo__startswith="email_nao_disponibilizado").exists()
+    if email_valor:
+        email_oculto = False
+    elif email_oculto_ids is not None:  # lista: pré-carregado para a página toda
+        email_oculto = empresa.pk in email_oculto_ids
+    else:
+        email_oculto = empresa.dados_coletados.filter(campo__startswith="email_nao_disponibilizado").exists()
     site_c = melhor_canal(canais, CanalEmpresa.Tipo.SITE)
     uteis = [c for c in canais_uteis(canais) if c.tipo in (CanalEmpresa.Tipo.TELEFONE, CanalEmpresa.Tipo.EMAIL)]
     return {
@@ -131,8 +136,11 @@ def anexar_contatos(oportunidades):
     if ids:
         for c in CanalEmpresa.objects.filter(empresa_id__in=ids):
             por_emp.setdefault(c.empresa_id, []).append(c)
+    from carteira.models import DadoColetado
+    ocultos = set(DadoColetado.objects.filter(empresa_id__in=ids, campo__startswith="email_nao_disponibilizado")
+                  .values_list("empresa_id", flat=True)) if ids else set()
     for o in oportunidades:
-        o.contato = contato_lista(o.empresa, por_emp.get(o.empresa_id, []))
+        o.contato = contato_lista(o.empresa, por_emp.get(o.empresa_id, []), email_oculto_ids=ocultos)
 
 
 def anexar_selecao(oportunidades):
