@@ -32,6 +32,9 @@ a.bi-kpi:hover .ver { opacity: 1; }
 .bi-card h2::before { content: ""; flex: 0 0 4px; height: 18px; border-radius: 2px; background: #EE662F; }
 .bi-card { border-radius: 12px; }
 .bi-card .sub { padding-left: 14px; }
+.bi-vendas { margin-top: 16px; }
+.bi-vendas .vnf-lista { margin-top: 10px; }
+{% include "prospeccao/_vendas_nf_estilo.html" %}
 .bi-card .sub { font-size: 12.5px; color: var(--ink2); margin: 2px 0 10px; }
 .c8 { grid-column: span 8; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; }
 .bi-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink); margin: 0 0 6px; }
@@ -150,6 +153,11 @@ a.bi-kpi:hover .ver { opacity: 1; }
   <section class="bi-card c4" aria-labelledby="t-r2"><h2 id="t-r2">Quem mais conversou com clientes</h2><p class="sub">Empresas com conversa efetiva</p><div id="r-conversas"></div></section>
   <section class="bi-card c4" aria-labelledby="t-r3"><h2 id="t-r3">Quem mais vendeu</h2><p class="sub">Por notas fiscais dos CNPJ confirmados; o valor informado aparece ao lado</p><div id="r-vendas"></div></section>
 </div>
+<section class="bi-card bi-vendas" aria-labelledby="t-vendas" id="vendas-mes">
+  <h2 id="t-vendas">Vendas confirmadas por nota fiscal · {{ mes_rotulo }}</h2>
+  <p class="sub">{{ d.vendas|length }} cliente{{ d.vendas|length|pluralize }} · R$ {{ k.valor_nf|floatformat:"2g" }} em {{ k.notas_nf }} nota{{ k.notas_nf|pluralize }}{% if f.vendedor or f.pesquisa %} · conforme os filtros acima{% endif %}</p>
+  {% include "prospeccao/_vendas_nf.html" with vendas=d.vendas mostrar_quem=True %}
+</section>
 <div class="bi-dica" id="bi-dica" role="tooltip"></div>
 </div>
 {{ grafico|json_script:"bi-dados" }}

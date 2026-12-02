@@ -171,6 +171,35 @@ def conversao_orcamentos(empresas, inicio, fim, usuario=None):
     }
 
 
+SITUACAO_ROTULO = {"NOVO": "cliente novo", "SEM_COMPRA": "cadastrado sem compra", "INATIVO": "cliente reativado"}
+
+
+def vendas_por_cliente(linhas):
+    """Notas fiscais (linhas de vendas_por_nf) agrupadas por cliente: quem comprou, quanto, em quais notas e quem
+    atendeu. Ordem: maior valor primeiro."""
+    def formatar(c):
+        return f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}" if c and len(c) == 14 else (c or "")
+    grupos = {}
+    for n in linhas:
+        g = grupos.setdefault(n["empresa_id"], {
+            "empresa_id": n["empresa_id"], "cnpj": n["cnpj"], "cnpj_formatado": formatar(n["cnpj"]),
+            "cliente_nf": n.get("cliente_nf") or "", "quem": n["quem"], "quem_login": n["quem_login"],
+            "situacao_rotulo": SITUACAO_ROTULO.get(n.get("situacao") or "", ""),
+            "valor": Decimal("0"), "notas": [], "datas": set()})
+        g["valor"] += n["valor"] or 0
+        g["notas"].append({"data": n["data"], "numero": n["numero"], "valor": n["valor"] or 0})
+        g["datas"].add(n["data"])
+    nomes = {e["pk"]: e["nome_fantasia"] or e["razao_social"] or e["nome"]
+             for e in Empresa.objects.filter(pk__in=list(grupos)).values("pk", "nome", "nome_fantasia", "razao_social")}
+    saida = []
+    for g in grupos.values():
+        g["nome"] = nomes.get(g["empresa_id"]) or g["cliente_nf"] or g["cnpj_formatado"]
+        g["notas"].sort(key=lambda x: (x["data"], str(x["numero"] or "")))
+        g["dias"] = len(g.pop("datas"))
+        saida.append(g)
+    return sorted(saida, key=lambda g: (-g["valor"], g["nome"]))
+
+
 def calcular(inicio, fim, pesquisa=None, usuario=None):
     empresas = empresas_prospeccao(pesquisa)
     ab = Abordagem.objects.filter(empresa_id__in=empresas, data_hora__date__gte=inicio, data_hora__date__lte=fim)
@@ -261,7 +290,8 @@ def calcular(inicio, fim, pesquisa=None, usuario=None):
                   for r in ab.values("resultado").annotate(n=Count("id")).order_by("-n")]
 
     return {"kpis": kpis, "dias": dias, "pizza": {"procurados": procurados_total, "em_aberto": em_aberto},
-            "funil": funil, "rankings": rankings, "resultados": resultados}
+            "funil": funil, "rankings": rankings, "resultados": resultados,
+            "vendas": vendas_por_cliente(nf["linhas"])}
 
 
 DETALHES = {

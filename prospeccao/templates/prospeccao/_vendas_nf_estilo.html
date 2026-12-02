@@ -1,0 +1,18 @@
+/* lista de vendas confirmadas por nota fiscal (Performance e Painel de captação) */
+.vnf-lista { display: flex; flex-direction: column; gap: 10px; }
+.vnf-cli { border: 1px solid var(--bd); border-radius: 10px; padding: 12px 14px; background: #fff; }
+.vnf-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: flex-start; }
+.vnf-quem { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vnf-nome { font-weight: 700; color: var(--azul-900); }
+.vnf-razao { font-size: 12.5px; color: var(--mut); }
+.vnf-meta { font-size: 12.5px; color: var(--mut); }
+.vnf-meta b { color: var(--azul-900); }
+.vnf-total { text-align: right; }
+.vnf-total b { display: block; font-size: 1.1rem; color: var(--azul-900); font-variant-numeric: tabular-nums; }
+.vnf-total small { font-size: 12px; color: var(--mut); }
+.vnf-notas { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+.vnf-notas th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); font-weight: 700; padding: 4px 6px; border-bottom: 1px solid var(--bd); }
+.vnf-notas td { padding: 5px 6px; border-bottom: 1px solid #f0f1f6; }
+.vnf-notas tr:last-child td { border-bottom: 0; }
+.vnf-notas .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 560px) { .vnf-total { text-align: left; } }

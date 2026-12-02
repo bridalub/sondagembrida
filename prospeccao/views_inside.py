@@ -249,7 +249,7 @@ def _performance(request, inicio, fim, mes, simulacao=False):
     anterior = (inicio - timedelta(days=1)).strftime("%Y-%m")
     seguinte = (fim + timedelta(days=1)).strftime("%Y-%m")
     return TemplateResponse(request, "prospeccao/minha_performance.html", {
-        "k": k, "dias": dados["dias"], "mes": mes,
+        "k": k, "dias": dados["dias"], "mes": mes, "vendas": dados["vendas"],
         "mes_rotulo": f"{MESES[inicio.month - 1].capitalize()} de {inicio.year}",
         "mes_anterior": anterior, "mes_seguinte": seguinte if fim < date.today() else "",
         "pessoa": pessoa, "propria": pessoa.pk == request.user.pk or bool(como), "retornos": retornos,

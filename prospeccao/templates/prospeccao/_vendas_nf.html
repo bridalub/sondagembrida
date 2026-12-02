@@ -1,0 +1,20 @@
+{% load humanize %}{% if vendas %}
+<div class="vnf-lista">
+  {% for v in vendas %}
+  <article class="vnf-cli">
+    <header class="vnf-cab">
+      <div class="vnf-quem">
+        <a class="vnf-nome" href="{% url 'prospeccao:empresa' v.empresa_id %}">{{ v.nome }}</a>
+        {% if v.cliente_nf and v.cliente_nf != v.nome %}<span class="vnf-razao">{{ v.cliente_nf }}</span>{% endif %}
+        <span class="vnf-meta"><span class="cnpj">{{ v.cnpj_formatado }}</span>{% if mostrar_quem %} · atendido por <b>{{ v.quem }}</b>{% endif %}{% if v.situacao_rotulo %} · {{ v.situacao_rotulo }}{% endif %}</span>
+      </div>
+      <div class="vnf-total"><b>R$ {{ v.valor|floatformat:"2g" }}</b><small>{{ v.dias }} dia{{ v.dias|pluralize }} de compra · {{ v.notas|length }} nota{{ v.notas|length|pluralize }}</small></div>
+    </header>
+    <table class="vnf-notas">
+      <thead><tr><th>Data</th><th>Nota fiscal</th><th class="n">Valor</th></tr></thead>
+      <tbody>{% for n in v.notas %}<tr><td>{{ n.data|date:"d/m/Y" }}</td><td>{{ n.numero|default:"—" }}</td><td class="n">R$ {{ n.valor|floatformat:"2g" }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </article>
+  {% endfor %}
+</div>
+{% else %}<p class="mut" style="margin:6px 0 0">Nenhuma venda confirmada por nota fiscal neste mês.</p>{% endif %}

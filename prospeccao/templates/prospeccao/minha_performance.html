@@ -29,6 +29,12 @@
 .mp-kpi .t { font-size: 13px; font-weight: 650; color: var(--mut); }
 .mp-kpi .n { display: block; font-size: 1.8rem; font-weight: 800; color: #21275A; line-height: 1.15; font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; }
 .mp-kpi .n.moeda { font-size: 1.4rem; }
+.mp-kpi-btn { display: block; width: 100%; text-align: left; font: inherit; cursor: pointer; min-height: 0; }
+.mp-kpi-btn .mp-ver { display: flex; gap: 4px; margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #ffb48f; }
+.mp-kpi-btn[aria-expanded="true"] .mp-ver i { transform: rotate(180deg); }
+.mp-kpi-btn .mp-ver i { display: inline-block; transition: transform .15s; font-style: normal; }
+.mp-vendas { margin: -4px 0 16px; }
+{% include "prospeccao/_vendas_nf_estilo.html" %}
 .mp-kpi .d { font-size: 12.5px; color: var(--mut); }
 .mp-kpi.forte { border-top: 4px solid var(--laranja); }
 .mp-grade { display: grid; gap: 16px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
@@ -287,7 +293,12 @@
   <div class="mk-kpi mp-kpi"><span class="t">Conversaram</span><span class="n">{{ k.conversaram|intcomma }}</span><span class="d">{{ k.taxa_conversa }}% das procuradas</span></div>
   <div class="mk-kpi mp-kpi"><span class="t">Sem resposta</span><span class="n">{{ k.sem_resposta|intcomma }}</span><span class="d">só tentativa, sem conversa</span></div>
   <div class="mk-kpi mp-kpi"><span class="t">Orçamentos</span><span class="n">{{ k.orcamentos|intcomma }}</span><span class="d">R$ {{ k.valor_orcamentos|floatformat:2|intcomma }}</span></div>
-  <div class="mk-kpi mp-kpi forte"><span class="t">Vendas confirmadas (NF)</span><span class="n moeda">R$ {{ k.valor_nf|floatformat:2|intcomma }}</span><span class="d">{{ k.vendas_dias }} venda{{ k.vendas_dias|pluralize }} (dias de compra) · {{ k.notas_nf|intcomma }} nota{{ k.notas_nf|pluralize }}</span></div>
+  <button type="button" class="mk-kpi mp-kpi forte mp-kpi-btn" id="mp-vendas-btn" aria-expanded="false" aria-controls="mp-vendas" title="Ver quem comprou, as notas fiscais e os valores"><span class="t">Vendas confirmadas (NF)</span><span class="n moeda">R$ {{ k.valor_nf|floatformat:2|intcomma }}</span><span class="d">{{ k.vendas_dias }} venda{{ k.vendas_dias|pluralize }} (dias de compra) · {{ k.notas_nf|intcomma }} nota{{ k.notas_nf|pluralize }}</span><span class="ver mp-ver">Ver as vendas <i aria-hidden="true">▾</i></span></button>
+</section>
+<section class="card mp-vendas" id="mp-vendas" aria-labelledby="t-mp-vendas" hidden>
+  <h2 id="t-mp-vendas" class="mk-tit" style="margin:0 0 4px;font-size:1.05rem">Vendas confirmadas por nota fiscal · {{ mes_rotulo }}</h2>
+  <p class="mut peq" style="margin:0 0 10px">Clientes que compraram, com cada nota fiscal do Salesforce para o CNPJ confirmado no atendimento.</p>
+  {% include "prospeccao/_vendas_nf.html" with vendas=vendas mostrar_quem=False %}
 </section>
 
 <div class="mp-grade">
@@ -316,6 +327,18 @@
   </div>
 </div>
 <script>
+// Vendas confirmadas: o cartão abre/fecha a lista de quem comprou logo abaixo
+(function () {
+  var b = document.getElementById("mp-vendas-btn"), s = document.getElementById("mp-vendas");
+  if (!b || !s) return;
+  b.addEventListener("click", function () {
+    var abrir = s.hidden;
+    s.hidden = !abrir;
+    b.setAttribute("aria-expanded", abrir ? "true" : "false");
+    if (abrir) s.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+})();
+
 // Ranking da equipe: no máximo 6 pessoas à vista, o resto com barra de rolagem
 (function () {
   var MAX = 6, ol = document.getElementById("gm-rank");
