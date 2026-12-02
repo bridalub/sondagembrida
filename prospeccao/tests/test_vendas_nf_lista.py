@@ -57,6 +57,26 @@ class VendasNfListaTests(TestCase):
         self.assertIn("1050", html)
         self.assertNotIn("Frota Sul", html)
 
+    def test_performance_do_admin_mostra_a_equipe_com_quem_vendeu(self):
+        self.client.force_login(self.adm)
+        url = reverse("prospeccao:minha_performance")
+        html = self.client.get(url, {"mes": "2026-11"}).content.decode()
+        self.assertIn("Vendas confirmadas (NF) · equipe", html)
+        self.assertIn("R$ 1.800,00", html)  # 1.500 da Ana + 300 da Bia
+        self.assertIn("toda a equipe", html)
+        self.assertIn("atendido por <b>Ana</b>", html)
+        self.assertIn("atendido por <b>Bia</b>", html)
+        html = self.client.get(url, {"mes": "2026-11", "vendedor": "bia"}).content.decode()  # ADMIN escolhe a pessoa
+        self.assertIn("Frota Sul", html)
+        self.assertNotIn("Auto Peças Reis", html)
+
+    def test_inside_sales_nao_ve_vendas_de_outros_nem_pelo_parametro(self):
+        self.client.force_login(self.ana)
+        html = self.client.get(reverse("prospeccao:minha_performance"), {"mes": "2026-11", "vendedor": "bia"}).content.decode()
+        self.assertIn("Auto Peças Reis", html)
+        self.assertNotIn("Frota Sul", html)
+        self.assertNotIn("· equipe", html)
+
     def test_painel_lista_todas_as_vendas_do_mes_e_respeita_filtro(self):
         self.client.force_login(self.adm)
         url = reverse("prospeccao:captacao")

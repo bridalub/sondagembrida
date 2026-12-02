@@ -238,6 +238,12 @@ def _performance(request, inicio, fim, mes, simulacao=False):
             jogo = gm.visao(inicio, fim, pessoa)
     dados = bi.calcular(inicio, fim, usuario=pessoa.username)
     k = dados["kpis"]
+    # Vendas por nota fiscal: o ADMIN (sem escolher uma pessoa) vê as da equipe toda, com quem atendeu;
+    # o Inside Sales vê só as dele (pessoa é sempre ele mesmo).
+    vendas_equipe = eh_adm(request.user) and not request.GET.get("vendedor")
+    origem = bi.calcular(inicio, fim) if vendas_equipe else dados
+    vendas = origem["vendas"]
+    vk = {c: origem["kpis"][c] for c in ("valor_nf", "notas_nf", "vendas_dias")}
     maior = max([d["conversa"] + d["tentativa"] for d in dados["dias"]] + [1])
     for d in dados["dias"]:
         d["alt_c"] = round(d["conversa"] * 100 / maior)
@@ -249,7 +255,7 @@ def _performance(request, inicio, fim, mes, simulacao=False):
     anterior = (inicio - timedelta(days=1)).strftime("%Y-%m")
     seguinte = (fim + timedelta(days=1)).strftime("%Y-%m")
     return TemplateResponse(request, "prospeccao/minha_performance.html", {
-        "k": k, "dias": dados["dias"], "mes": mes, "vendas": dados["vendas"],
+        "k": k, "dias": dados["dias"], "mes": mes, "vendas": vendas, "vendas_equipe": vendas_equipe, "vk": vk,
         "mes_rotulo": f"{MESES[inicio.month - 1].capitalize()} de {inicio.year}",
         "mes_anterior": anterior, "mes_seguinte": seguinte if fim < date.today() else "",
         "pessoa": pessoa, "propria": pessoa.pk == request.user.pk or bool(como), "retornos": retornos,

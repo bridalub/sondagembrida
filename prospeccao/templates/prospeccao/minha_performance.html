@@ -292,13 +292,13 @@
   <div class="mk-kpi mp-kpi"><span class="t">Empresas procuradas</span><span class="n">{{ k.abordados|intcomma }}</span><span class="d">{{ k.contatos|intcomma }} contato{{ k.contatos|pluralize }} registrado{{ k.contatos|pluralize }}</span></div>
   <div class="mk-kpi mp-kpi"><span class="t">Conversaram</span><span class="n">{{ k.conversaram|intcomma }}</span><span class="d">{{ k.taxa_conversa }}% das procuradas</span></div>
   <div class="mk-kpi mp-kpi"><span class="t">Sem resposta</span><span class="n">{{ k.sem_resposta|intcomma }}</span><span class="d">só tentativa, sem conversa</span></div>
-  <div class="mk-kpi mp-kpi"><span class="t">Orçamentos</span><span class="n">{{ k.orcamentos|intcomma }}</span><span class="d">R$ {{ k.valor_orcamentos|floatformat:2|intcomma }}</span></div>
-  <button type="button" class="mk-kpi mp-kpi forte mp-kpi-btn" id="mp-vendas-btn" aria-expanded="false" aria-controls="mp-vendas" title="Ver quem comprou, as notas fiscais e os valores"><span class="t">Vendas confirmadas (NF)</span><span class="n moeda">R$ {{ k.valor_nf|floatformat:2|intcomma }}</span><span class="d">{{ k.vendas_dias }} venda{{ k.vendas_dias|pluralize }} (dias de compra) · {{ k.notas_nf|intcomma }} nota{{ k.notas_nf|pluralize }}</span><span class="ver mp-ver">Ver as vendas <i aria-hidden="true">▾</i></span></button>
+  <div class="mk-kpi mp-kpi"><span class="t">Orçamentos</span><span class="n">{{ k.orcamentos|intcomma }}</span><span class="d">R$ {{ k.valor_orcamentos|floatformat:"2g" }}</span></div>
+  <button type="button" class="mk-kpi mp-kpi forte mp-kpi-btn" id="mp-vendas-btn" aria-expanded="false" aria-controls="mp-vendas" title="Ver quem comprou, as notas fiscais e os valores"><span class="t">Vendas confirmadas (NF){% if vendas_equipe %} · equipe{% endif %}</span><span class="n moeda">R$ {{ vk.valor_nf|floatformat:"2g" }}</span><span class="d">{{ vk.vendas_dias }} venda{{ vk.vendas_dias|pluralize }} (dias de compra) · {{ vk.notas_nf|intcomma }} nota{{ vk.notas_nf|pluralize }}</span><span class="ver mp-ver">Ver as vendas <i aria-hidden="true">▾</i></span></button>
 </section>
 <section class="card mp-vendas" id="mp-vendas" aria-labelledby="t-mp-vendas" hidden>
-  <h2 id="t-mp-vendas" class="mk-tit" style="margin:0 0 4px;font-size:1.05rem">Vendas confirmadas por nota fiscal · {{ mes_rotulo }}</h2>
-  <p class="mut peq" style="margin:0 0 10px">Clientes que compraram, com cada nota fiscal do Salesforce para o CNPJ confirmado no atendimento.</p>
-  {% include "prospeccao/_vendas_nf.html" with vendas=vendas mostrar_quem=False %}
+  <h2 id="t-mp-vendas" class="mk-tit" style="margin:0 0 4px;font-size:1.05rem">Vendas confirmadas por nota fiscal · {{ mes_rotulo }}{% if vendas_equipe %} · toda a equipe{% elif not propria %} · {{ pessoa.get_full_name|default:pessoa.get_username }}{% endif %}</h2>
+  <p class="mut peq" style="margin:0 0 10px">Clientes que compraram, com cada nota fiscal do Salesforce para o CNPJ confirmado no atendimento{% if vendas_equipe %} e quem atendeu{% endif %}.</p>
+  {% include "prospeccao/_vendas_nf.html" with vendas=vendas mostrar_quem=vendas_equipe %}
 </section>
 
 <div class="mp-grade">
